@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동일인이라는 판정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 강의실 실험대. 차분하고 정확하게, 숫자는 책과 같게. 사람은 모두 가상의 인물.
+   IDEA: 같은 사람인가는 예/아니요지만, 판정은 정도이고 확률이다. 선이 법정과 절차에 전달될 때 사라진다. 흩어진 것이 이어지는 순간 위험해진다.
+   COLOUR: 맞음 초록, 틀림 빨강 #B33A3A, 검토 금색, 짙은 파랑 #1F4E79. Noto Sans KR. 820px 아래에서 세로로. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--grn:#3E8E5E;--gold:#C8961E;--panel:#f6f7f9;--pa:#bcd6ee;--pb:#f0d79a;--hi:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}}
+:root[data-theme=dark]{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2.sec{font-size:clamp(20px,2.4vw,26px);margin:36px 0 6px;color:var(--navy)}
+.lede{color:var(--mute);max-width:76ch;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:14px}
+.card h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.card p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.main{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.rg{display:block;font-weight:500;font-size:15px;margin-top:8px}
+label.rg output{float:right;color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.fig{position:relative;height:420px;touch-action:none;cursor:grab}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .hint{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mute);pointer-events:none}
+.sq{position:relative;height:380px}.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pres button{min-height:40px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.status{margin-top:12px;padding:12px 14px;border-left:4px solid var(--navy);background:var(--bg);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:start;margin-top:10px}
+.pad button{min-width:52px;padding:0}
+.note{color:var(--mute);font-size:13px;margin-top:22px;max-width:86ch}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:340px}.sq{height:320px}}
+.sq2{position:relative;height:420px}.sq2>svg{position:absolute;inset:0;width:100%;height:100%}
+.pane{position:relative;height:420px;touch-action:none}.pane>svg,.pane>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;height:260px}.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil{position:relative;height:230px}.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center}
+.num b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.num span{font-size:12.5px;color:var(--mute)}
+.cell{cursor:pointer}
+@media(max-width:820px){.sq2{height:340px}}
+.cay{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;width:100%}
+.cay th,.cay td{border:1px solid var(--rule);padding:0;text-align:center;font-size:14px;height:38px;min-width:42px}
+.cay th{background:var(--bg);color:var(--mute);font-weight:600}
+.cay td{cursor:pointer}.cay td.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}.cay td.nc{outline:2px solid var(--red);outline-offset:-3px}
+.mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.mv button{min-height:42px;font-size:14px;padding:0 6px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:var(--mute);background:var(--bg);cursor:pointer}
+.gc svg{width:100%;height:70px;display:block}.gc.same{border-color:var(--grn);color:var(--ink);font-weight:600}
+.lad{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}.lad button{text-align:left;min-height:44px}
+@media(max-width:820px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px;max-height:430px;overflow:auto}
+.cfg{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px;text-align:center;font-size:12px;color:var(--mute)}
+.cfg svg{width:100%;display:block}
+.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.big2{font-size:34px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rel{border-collapse:collapse;margin-top:8px}.rel th,.rel td{width:40px;height:36px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.rel th{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}.rel td{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy)}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.chk div{border:2px solid var(--rule);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chk .ok{border-color:var(--grn);color:var(--grn)}.chk .no{border-color:var(--red);color:var(--red)}
+
+:root{--vio:#7a5ba8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vio:#b49ad9}}:root[data-theme=dark]{--vio:#b49ad9}
+.wts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.grp{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.pane{height:320px}}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;font-size:14px}
+.mt button{min-height:40px;font-size:14px;padding:0 10px}
+.mt .ar{color:var(--mute)}
+.cay td.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}.cay td.bad{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red);font-weight:700}
+.cay td small{display:block;font-size:10.5px;line-height:1;color:var(--mute);font-weight:400}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tw h3{font-size:14px;margin:0;color:var(--navy)}
+.legend{font-size:12.5px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.tw{grid-template-columns:minmax(0,1fr)}}
+.p15{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:0 auto;aspect-ratio:1}
+.p15 button{min-height:0;height:100%;font-size:clamp(18px,4vw,26px);font-weight:700;background:var(--pa);border-color:var(--rule);padding:0}
+.p15 button.e{background:transparent;border-style:dashed;cursor:default}
+.p15 button.hl{background:var(--pb)}
+.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+td.y{color:var(--grn);font-weight:700}td.n{color:var(--red);font-weight:700}
+input.wd{font:inherit;font-size:17px;letter-spacing:.06em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.7;margin-top:8px;word-break:break-all}
+td.q{color:var(--gold);font-weight:700}
+.prog td:first-child{text-align:left;font-size:13.5px}
+.node{cursor:pointer}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border:2px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px 6px;text-align:center;font-size:12.5px;color:var(--mute)}
+.pc svg{width:100%;height:84px;display:block}.pc b{display:block;font-size:13px}
+.pc.same{border-color:var(--grn)}.pc.same b{color:var(--grn)}.pc.diff b{color:var(--red)}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.ck label{display:flex;align-items:center;gap:6px;min-height:40px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--navy)}
+.aug{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.rk{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.2em;gap:4px 8px;align-items:center;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.rk .bar{height:14px;border-radius:3px;background:var(--navy);opacity:.7}.rk .bar.g{background:var(--grn);opacity:1}
+.rec td{font-size:13px;padding:5px 4px}
+tr.lk td{background:color-mix(in srgb,var(--grn) 12%,transparent)}tr.rv td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+</style>
+</head>
+<body>
+<a href="index.html" style="display:inline-block;margin:14px 0 0 max(4vw,16px);font:14px/1 'Noto Sans KR',system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--navy);text-decoration:none;border:1px solid var(--rule)">← 실험 목록</a>
+<main class="band">
+<h1>동일인이라는 판정</h1>
+<p class="lede">『같은 것의 수학』 12장의 실험대입니다. 얼굴 검색이 내놓는 후보 목록이 왜 판정이 아닌지 보고, ‘몇 백만 분의 일’이라는 숫자가 무엇을 뜻하고 무엇을 뜻하지 않는지 셈해 봅니다. 흩어진 기록을 점수와 선 두 개로 한 사람에 잇고, 이름을 지운 자료에서 세 항목만으로 사람이 하나로 좁혀지는 것을 봅니다. 여기 나오는 사람과 기록은 모두 가상이고, 점수와 분포는 설명을 위해 만든 장난감입니다.</p>
+
+<h2 class="sec">실험 1 · 후보 목록은 판정이 아니다 (그림 12.1)</h2>
+<p class="lede">현장 화면의 얼굴 하나를 면허 사진 자료 전체와 견주어, 유사도가 높은 순서로 다섯 명을 뽑습니다. 자료의 크기와 화면의 화질을 바꾸고, 진범을 자료에서 빼 보세요.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c1" style="height:250px"></div><div class="rk" id="rk1"></div></div>
+  <div class="card">
+    <label class="rg" for="n1">자료에 든 면허 사진 수 <output id="n1o"></output></label><input id="n1" type="range" min="2" max="6" step="0.5" value="4">
+    <label class="rg" for="q1">현장 화면의 화질 <output id="q1o"></output></label><input id="q1" type="range" min="0" max="1" step="0.05" value="0.6">
+    <div class="pres" id="in1"><button data-v="1">진범이 자료에 있음</button><button data-v="0">진범이 자료에 없음</button></div>
+    <div class="btns"><button id="rs1">다른 사건으로 다시 뽑기</button></div>
+    <div class="status" id="st1" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 2 · ‘백만 분의 일’은 무엇의 확률인가 (그림 12.2)</h2>
+<p class="lede">어떤 감식 결과가 무작위로 고른 한 사람과 우연히 맞을 확률을 정하고, 몇 명을 대조했는지, 범인일 수 있는 사람이 몇 명인지를 바꿔 봅니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c2" style="height:240px"></div></div>
+  <div class="card">
+    <label class="rg" for="p2">한 사람이 우연히 맞을 확률 <output id="p2o"></output></label><input id="p2" type="range" min="3" max="9" step="0.5" value="6">
+    <label class="rg" for="k2">대조한 사람 수 <output id="k2o"></output></label><input id="k2" type="range" min="0" max="7" step="0.5" value="0">
+    <label class="rg" for="m2">범인일 수 있는 사람 수 (다른 증거가 없을 때) <output id="m2o"></output></label><input id="m2" type="range" min="3" max="7" step="0.5" value="6">
+    <div class="pres"><button id="one2">용의자 한 명과 대조</button><button id="db2">자료 백만 명을 검색</button></div>
+    <div class="nums" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="num"><b id="o2a">–</b><span>한 사람이 우연히 맞을 확률</span></div>
+      <div class="num"><b id="o2b">–</b><span>대조한 사람 중 우연한 일치가 하나라도 나올 확률</span></div>
+      <div class="num"><b id="o2c">–</b><span>우연한 일치의 기대 개수</span></div>
+      <div class="num"><b id="o2d">–</b><span>맞은 사람이 범인이 아닐 확률</span></div>
+    </div>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 3 · 흩어진 기록을 한 사람으로 잇기</h2>
+<p class="lede">가상의 병원 기록 8건과 예방접종 기록 8건입니다. 항목이 맞으면 점수를 더하고 틀리면 빼되, 드문 것이 맞을수록 크게 더합니다(펠레기–순터의 방식). 위의 선보다 높으면 같은 사람으로 잇고, 아래 선보다 낮으면 다른 사람으로 두고, 그 사이는 사람이 봅니다.</p>
+<div class="two">
+  <div class="card" style="overflow-x:auto"><table class="tbl rec" id="tb3"></table></div>
+  <div class="card">
+    <label class="rg" for="hi3">이 점수 이상이면 잇기 <output id="hi3o"></output></label><input id="hi3" type="range" min="-10" max="40" step="0.5" value="20">
+    <label class="rg" for="lo3">이 점수 이하면 다른 사람 <output id="lo3o"></output></label><input id="lo3" type="range" min="-20" max="30" step="0.5" value="5">
+    <div class="nums">
+      <div class="num"><b id="r3a">–</b><span>맞게 이음</span></div><div class="num"><b id="r3b" style="color:var(--red)">–</b><span>잘못 이음</span></div><div class="num"><b id="r3c" style="color:var(--gold)">–</b><span>사람이 볼 것</span></div><div class="num"><b id="r3d" style="color:var(--red)">–</b><span>잇지 못함</span></div>
+    </div>
+    <div class="status" id="st3" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 4 · 이름을 지워도 남는 것 (그림 12.3, 생각해 보기)</h2>
+<p class="lede">이름과 주소를 지운 가상 인구 자료입니다. 남겨 둔 항목의 조합만으로 몇 퍼센트가 유일하게, 곧 한 사람으로 좁혀지는지 셉니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c4" style="height:240px"></div></div>
+  <div class="card">
+    <label class="rg" for="p4">인구 <output id="p4o"></output></label><input id="p4" type="range" min="10000" max="200000" step="10000" value="100000">
+    <h3 style="margin-top:8px">남겨 둔 항목</h3>
+    <div class="pres" id="z4"><button data-v="40">우편번호 (구역 40개)</button><button data-v="4">우편번호 앞자리만 (구역 4개)</button><button data-v="1">우편번호 지움</button></div>
+    <div class="pres" id="b4"><button data-v="d">생년월일</button><button data-v="y">태어난 해만</button><button data-v="n">생일 지움</button></div>
+    <div class="pres" id="s4"><button data-v="1">성별</button><button data-v="0">성별 지움</button></div>
+    <div class="status" id="st4" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="note">실험 1은 64차원 공간의 점들로 얼굴을 흉내 낸 장난감입니다. 남의 얼굴과의 유사도는 평균 0, 표준편차 0.125의 정규분포에서, 진범과의 유사도는 화질에 따라 평균 0.45~0.8, 표준편차 0.06의 정규분포에서 뽑았습니다. 실제 시스템의 수치가 아닙니다.<br>
+실험 2의 ‘맞은 사람이 범인이 아닐 확률’은 범인이 그 사람들 가운데 한 명이고, 일치 말고는 다른 증거가 없어 모두를 똑같이 의심할 때의 값입니다. 그림 12.2처럼 백만 분의 일은 설명을 위해 잡은 값이고, 온전한 DNA 프로필이라면 훨씬 작습니다.<br>
+실험 3의 이름, 생년월일, 구는 모두 지어낸 것이며 주민등록번호 같은 고유 번호는 쓰지 않았습니다. 성이 맞을 때의 점수는 그 성이 흔한 정도(장난감 값)에 따라 다릅니다.<br>
+실험 4의 가상 인구는 1940~2005년생이 고르게 태어나 구역에 고르게 산다고 둔 것입니다. 책에 나온 미국의 값(87퍼센트, 다시 계산한 63퍼센트)은 실제 인구로 센 것이라 이 값과 다릅니다.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function size(el){const r=el.getBoundingClientRect();return[Math.max(240,r.width),Math.max(160,r.height)]}
+const mn=v=>String(v).replace('-','−');
+const BAT='1101001110',RO='1001001000';const jo=(n,a,b)=>{const d=String(n).replace(/\D/g,'').slice(-1);return mn(n)+((a==='으로'?RO:BAT)[d]==='1'?a:b)};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fmtN=v=>Math.round(v).toLocaleString('ko-KR');
+const KN=v=>v>=1e4?(v>=1e8?fmtN(v/1e8)+'억':fmtN(v/1e4)+'만'):fmtN(v);
+const pct=v=>v>=0.995&&v<1?'99% 이상':v<0.001&&v>0?'0.1% 미만':(v*100<10?(v*100).toFixed(1):Math.round(v*100))+'%';
+
+/* 실험 1 */
+let seed1=11,IN1=1,R1=null;
+function run1(){const N=Math.round(10**+$('n1').value),q=+$('q1').value,R=rng(seed1*7919+Math.round(+$('n1').value*2)),g=()=>{const u=1-R(),v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const Rg=rng(seed1*31+1),gn=(()=>{const u=1-Rg(),v=Rg();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)})(),gen=0.45+0.35*q+0.06*gn;
+  const top=[];let above=0;const M=IN1?N-1:N;
+  for(let i=0;i<M;i++){const s=0.125*g();if(IN1&&s>gen)above++;if(top.length<5||s>top[4].s){top.push({s,id:100000+Math.floor(R()*900000)});top.sort((a,b)=>b.s-a.s);if(top.length>5)top.pop()}}
+  let list=top.slice();if(IN1){list.push({s:gen,g:1});list.sort((a,b)=>b.s-a.s);list=list.slice(0,5)}
+  R1={N,gen,top,list,above}}
+function draw1(){const N=Math.round(10**+$('n1').value),q=+$('q1').value;$('n1o').textContent=KN(N)+' 장';$('q1o').textContent=q<0.34?'흐림':q<0.67?'보통':'선명';
+  document.querySelectorAll('#in1 button').forEach(b=>b.classList.toggle('on',+b.dataset.v===IN1));
+  const el=$('c1'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),gr=css('--grn'),rd=css('--red'),ink=css('--ink');
+  const L=14,Rr=14,T=16,B=30,X=v=>L+(v+0.5)/1.5*(W-L-Rr),base=H-B,pdf=x=>Math.exp(-0.5*(x/0.125)**2);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" y1="${base}" x2="${W-Rr}" y2="${base}" stroke="${mu}"/>`;
+  [-0.5,0,0.5,1].forEach(v=>s+=`<text x="${X(v)}" y="${base+16}" text-anchor="middle" font-size="11" fill="${mu}">${mn(v)}</text>`);
+  let p='';for(let x=-0.5;x<=1.0001;x+=0.01)p+=`${X(x)},${base-pdf(x)*(H-T-B-30)} `;s+=`<polygon points="${X(-0.5)},${base} ${p}${X(1)},${base}" fill="${nv}" fill-opacity=".15" stroke="${nv}" stroke-opacity=".5"/>`;
+  s+=`<text x="${X(0)}" y="${T+8}" text-anchor="middle" font-size="11.5" fill="${nv}">남의 얼굴 ${KN(IN1?N-1:N)}장의 유사도</text>`;
+  R1.top.forEach((t,i)=>s+=`<line x1="${X(t.s)}" y1="${base}" x2="${X(t.s)}" y2="${base-34}" stroke="${nv}" stroke-width="2"/>`);
+  if(IN1)s+=`<line x1="${X(R1.gen)}" y1="${base}" x2="${X(R1.gen)}" y2="${T+24}" stroke="${gr}" stroke-width="3"/><text x="${X(R1.gen)}" y="${T+20}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${gr}">진범</text>`;
+  s+=`<text x="${W-Rr}" y="${H-2}" text-anchor="end" font-size="11" fill="${mu}">유사도 → (짧은 세로선: 남의 얼굴 상위 5명)</text>`;
+  el.innerHTML=s+'</svg>';
+  const mx=Math.max(...R1.list.map(x=>x.s),0.01);
+  $('rk1').innerHTML=R1.list.map((x,i)=>`<b>${i+1}위</b><div><div class="bar ${x.g?'g':''}" style="width:${Math.max(4,x.s/mx*100)}%"></div><span style="font-size:12.5px">${x.g?'진범':'면허 사진 #'+x.id}</span></div><span>${x.s.toFixed(3)}</span>`).join('');
+  let m;const first=R1.list[0];
+  if(IN1){const rank=R1.above+1;m=rank===1?`이번에는 1위가 진범입니다(유사도 ${R1.gen.toFixed(3)}). 그래도 2위인 남과의 차이는 ${(R1.gen-R1.list[1].s).toFixed(3)}뿐입니다. `:`진범의 유사도는 ${R1.gen.toFixed(3)}인데, 자료 속 남 ${fmtN(R1.above)}명이 그보다 높아 진범은 ${fmtN(rank)}위입니다. ${rank>5?'목록에 들지도 못했습니다. ':''}1위는 남(면허 사진 #${first.id})입니다. `}
+  else m=`진범이 자료에 없는데도 목록은 다섯 줄 그대로입니다. 1위의 유사도 ${jo(first.s.toFixed(3),'은','는')} 진범이 있을 때의 값과 한눈에 구별되지 않을 수 있습니다. 이 시스템에는 ‘비어 있다’고 말하는 기능이 없습니다. `;
+  m+=`자료가 클수록 가장 닮은 남이 더 가까워집니다(자료를 늘리거나 화질을 낮춰 보세요). 목록은 판정이 아니고, 목록을 체포로 바꾸는 것은 사람입니다. 목록에서 뽑은 사진을 같은 영상을 본 사람에게 다시 보여 주는 것은 새 증거가 아닙니다.`;
+  $('st1').textContent=m}
+['n1','q1'].forEach(i=>$(i).addEventListener('input',()=>{run1();draw1()}));
+document.querySelectorAll('#in1 button').forEach(b=>b.addEventListener('click',()=>{IN1=+b.dataset.v;run1();draw1()}));
+$('rs1').addEventListener('click',()=>{seed1++;run1();draw1()});
+
+/* 실험 2 */
+const frac=p=>p>=0.01?pct(p):p<=0?'0':`약 1/${KN(1/p)}`;
+function draw2(){const p=10**-+$('p2').value,K=Math.round(10**+$('k2').value),M=Math.round(10**+$('m2').value);
+  $('p2o').textContent='1/'+KN(1/p);$('k2o').textContent=KN(K)+' 명';$('m2o').textContent=KN(M)+' 명';
+  const any=-Math.expm1(K*Math.log1p(-p)),exp=K*p,inn=(M-1)*p/(1+(M-1)*p);
+  $('o2a').textContent=frac(p);$('o2b').textContent=frac(any);$('o2c').textContent=exp<0.01?exp.toExponential(1).replace('e-',' × 10^−'):exp<10?exp.toFixed(2):fmtN(exp);$('o2d').textContent=frac(inn);
+  const el=$('c2'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),rd=css('--red'),ink=css('--ink');
+  const L=40,Rr=26,T=14,B=30,X=lk=>L+lk/7*(W-L-Rr),Y=v=>T+(1-v)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${mu}"/><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="${mu}"/>`;
+  [0,0.5,1].forEach(v=>s+=`<text x="${L-4}" y="${Y(v)+4}" text-anchor="end" font-size="10.5" fill="${mu}">${v*100}%</text>`);
+  [[0,'1'],[2,'100'],[4,'1만'],[6,'100만'],[7,'1000만']].forEach(([k,t])=>s+=`<text x="${X(k)}" y="${H-B+15}" text-anchor="middle" font-size="10.5" fill="${mu}">${t}</text>`);
+  let pts='';for(let lk=0;lk<=7.001;lk+=0.05){const k=10**lk;pts+=`${X(lk)},${Y(-Math.expm1(k*Math.log1p(-p)))} `}
+  s+=`<polyline points="${pts}" fill="none" stroke="${rd}" stroke-width="2.2"/><circle cx="${X(+$('k2').value)}" cy="${Y(any)}" r="6" fill="${rd}"/><text x="${W-Rr}" y="${H-2}" text-anchor="end" font-size="11" fill="${mu}">대조한 사람 수 (로그 눈금)</text><text x="${L+6}" y="${T+12}" font-size="11.5" fill="${rd}">우연한 일치가 하나라도 나올 확률</text>`;
+  el.innerHTML=s+'</svg>';
+  let m=`한 사람이 우연히 맞을 확률은 ${frac(p)}입니다. 이것은 맞은 사람이 무죄일 확률이 아닙니다. 범인일 수 있는 사람이 ${KN(M)} 명이고 일치 말고 다른 증거가 없다면, 맞은 사람이 범인이 아닐 확률은 ${frac(inn)}입니다. 두 문장을 뒤바꾸는 것이 ‘검사의 오류’입니다. `;
+  m+=K===1?'지금은 특정한 용의자 한 명과 대조했습니다. ':`${KN(K)} 명을 뒤졌으니 우연한 일치가 하나라도 나올 확률은 ${frac(any)}, 우연한 일치의 기대 개수는 ${exp<10?exp.toFixed(2):fmtN(exp)}개입니다. 한 사람이 우연히 맞을 가능성은 그대로인데, 몇 번 물어보았는가가 달라졌습니다. `;
+  m+='같은 사람의 것인지는 예 아니면 아니요입니다. 정도의 문제인 것은 그 사실이 아니라 우리의 앎이고, 확률은 증거에 붙어 있습니다.';
+  $('st2').textContent=m}
+['p2','k2','m2'].forEach(i=>$(i).addEventListener('input',draw2));
+$('one2').addEventListener('click',()=>{$('k2').value=0;draw2()});$('db2').addEventListener('click',()=>{$('k2').value=6;draw2()});
+
+/* 실험 3 */
+const A3=[['김','하늘','1988','03.12','여','해운대구'],['이','도윤','1975','11.02','남','수영구'],['박','서연','1992','07.30','여','동래구'],['남궁','민재','1960','01.05','남','사하구'],['최','유진','2001','09.14','여','연제구'],['정','하윤','1983','05.21','여','남구'],['김','하늘','1990','06.08','여','해운대구'],['강','지호','1999','12.01','남','금정구']];
+const B3=[['김','하늘','1988','03.12','여','해운대구'],['이','도윤','1975','02.11','남','수영구'],['박','서현','1992','07.30','여','동래구'],['남궁','민재','1960','01.05','남','북구'],['최','유진','2001','09.14','남','연제구'],['정','하윤','1983','05.21','여','남구'],['이','도윤','1975','11.20','남','수영구'],['김','민준','1995','04.17','남','금정구']];
+const SF={'김':.21,'이':.15,'박':.08,'최':.05,'정':.05,'강':.02,'남궁':.0005},M3=[.98,.93,.98,.95,.97,.85],U3=[null,.003,1/60,1/365,.5,1/16];
+const sc3=(a,b)=>{let s=0;for(let i=0;i<6;i++){const u=i===0?(SF[a[0]]||.01):U3[i];s+=a[i]===b[i]?Math.log2(M3[i]/u):Math.log2((1-M3[i])/(1-u))}return s};
+const PAIRS3=[];A3.forEach((a,i)=>B3.forEach((b,j)=>PAIRS3.push({i,j,s:sc3(a,b),t:i===j&&i<6})));PAIRS3.sort((x,y)=>y.s-x.s);
+const rec=r=>`${r[0]}${r[1]} · ${r[2].slice(2)}.${r[3].replace('-','.')} · ${r[4]} · ${r[5]}`;
+const recD=(r,o)=>r.map((v,k)=>v===o[k]?v:`<b style="color:var(--red)">${v}</b>`);
+function draw3(){let hi=+$('hi3').value,lo=+$('lo3').value;if(lo>hi){lo=hi;$('lo3').value=lo}$('hi3o').textContent=mn(hi.toFixed(1));$('lo3o').textContent=mn(lo.toFixed(1));
+  let ok=0,bad=0,rv=0,miss=0,badL=[],rvL=[];PAIRS3.forEach(p=>{const c=p.s>=hi?'L':p.s<=lo?'N':'R';p.c=c;if(c==='L'){if(p.t)ok++;else{bad++;badL.push(p)}}else if(c==='R'){rv++;rvL.push(p)}else if(p.t)miss++});
+  $('r3a').textContent=ok;$('r3b').textContent=bad;$('r3c').textContent=rv;$('r3d').textContent=miss;
+  const show=PAIRS3.slice(0,10);
+  $('tb3').innerHTML='<tr><th>병원 기록</th><th>예방접종 기록</th><th>점수</th><th>판정</th><th>사실</th></tr>'+show.map(p=>{const a=A3[p.i],b=B3[p.j],da=recD(a,b),db=recD(b,a);
+    return`<tr class="${p.c==='L'?'lk':p.c==='R'?'rv':''}"><td style="text-align:left">${da[0]}${da[1]} ${da[2]}.${da[3]} ${da[4]} ${da[5]}</td><td style="text-align:left">${db[0]}${db[1]} ${db[2]}.${db[3]} ${db[4]} ${db[5]}</td><td>${mn(p.s.toFixed(1))}</td><td>${p.c==='L'?'잇기':p.c==='R'?'사람이 봄':'다른 사람'}</td><td class="${p.t?'y':'n'}">${p.t?'같은 사람':'다른 사람'}</td></tr>`}).join('')+`<tr><td colspan="5" style="color:var(--mute);font-size:12px">나머지 ${PAIRS3.length-10}쌍은 점수가 ${mn(PAIRS3[10].s.toFixed(1))} 이하입니다. 빨간 글자는 상대 기록과 다른 항목입니다.</td></tr>`;
+  let m=`선 두 개로 64쌍을 나누었습니다. 맞게 이은 것 ${ok}쌍, 잘못 이은 것 ${bad}쌍, 사람이 볼 것 ${rv}쌍, 같은 사람인데 잇지 못한 것 ${miss}쌍입니다. `;
+  if(bad)m+=`잘못 이은 쌍(${badL.map(p=>rec(A3[p.i])+' ↔ '+rec(B3[p.j])).join('; ')})은 남의 진료 기록이 내 기록이 되는 오류입니다. 알레르기 정보가 뒤바뀌면 사람이 다칠 수 있습니다. `;
+  if(miss)m+=`잇지 못하면 한 사람이 여럿으로 세어지고, 이어져야 할 치료가 끊깁니다. `;
+  if(rvL.some(p=>p.i===1&&p.j===6)&&rvL.some(p=>p.i===1&&p.j===1))m+='이도윤 둘은 점수가 똑같아(생월일 오기와 다른 사람) 사람이 보아야 가려집니다. ';
+  m+='위의 선을 내리면 김하늘 둘(동명이인)이나 이도윤 둘이 이어지고, 아래 선을 올리면 오타가 난 같은 사람을 놓칩니다. 어느 쪽으로 틀릴지를 고르는 일이 남습니다. 그리고 같은 기술은 흩어진 자취를 한 사람 아래로 모으는 감시에도 쓰입니다.';
+  $('st3').innerHTML=m}
+['hi3','lo3'].forEach(i=>$(i).addEventListener('input',draw3));
+
+/* 실험 4 */
+let Z4=40,B4='d',S4=1,POP=null;
+function gen4(){const P=+$('p4').value,R=rng(2024);POP=new Array(P);for(let k=0;k<P;k++)POP[k]=[Math.floor(R()*40),Math.floor(R()*66*365),R()<0.5?0:1]}
+function draw4(){const P=+$('p4').value;$('p4o').textContent=KN(P)+' 명';if(!POP||POP.length!==P)gen4();
+  [['z4',Z4],['b4',B4],['s4',S4]].forEach(([id,v])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v))));
+  const key=r=>{const z=Z4===40?r[0]:Z4===4?Math.floor(r[0]/10):0,b=B4==='d'?r[1]:B4==='y'?Math.floor(r[1]/365):0,s=S4?r[2]:0;return(z*30000+b)*2+s};
+  const cnt=new Map();POP.forEach(r=>{const k=key(r);cnt.set(k,(cnt.get(k)||0)+1)});
+  const bins=[0,0,0,0,0,0];POP.forEach(r=>{const c=cnt.get(key(r));bins[c===1?0:c===2?1:c<=5?2:c<=20?3:c<=100?4:5]++});
+  const uniq=bins[0]/P,small=(bins[0]+bins[1]+bins[2])/P;
+  const el=$('c4'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),rd=css('--red'),ink=css('--ink');
+  const lab=['혼자','2명','3~5명','6~20명','21~100명','101명 이상'],L=12,T=26,B=36,bw=(W-L*2)/6-8;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><text x="${L}" y="16" font-size="12" fill="${mu}">같은 조합을 가진 사람이 몇 명인 무리에 들어 있는가 (인구 대비)</text>`;
+  bins.forEach((b,i)=>{const v=b/P,h=v*(H-T-B),x=L+i*(bw+8);s+=`<rect x="${x}" y="${H-B-h}" width="${bw}" height="${h}" rx="3" fill="${i===0?rd:nv}" fill-opacity="${i===0?0.85:0.55}"/><text x="${x+bw/2}" y="${H-B-h-4}" text-anchor="middle" font-size="11" fill="${ink}">${pct(v)}</text><text x="${x+bw/2}" y="${H-B+14}" text-anchor="middle" font-size="10.5" fill="${mu}">${lab[i]}</text>`});
+  el.innerHTML=s+'</svg>';
+  const kept=[Z4===40?'우편번호':Z4===4?'우편번호 앞자리':null,B4==='d'?'생년월일':B4==='y'?'태어난 해':null,S4?'성별':null].filter(Boolean);
+  let m=kept.length?`이름과 주소를 지우고 ${kept.join(', ')}만 남겼는데도 ${KN(P)} 명 가운데 ${pct(uniq)}가 유일하게 특정됩니다(다섯 명 이하의 무리까지 치면 ${pct(small)}). `:'모든 항목을 지우면 아무도 특정되지 않지만, 쓸모 있는 자료도 남지 않습니다. ';
+  if(Z4===40&&B4==='d'&&S4)m+='책에 나온 세 항목의 조합입니다. 이름은 식별자의 일부일 뿐이고, 사람을 유일하게 만드는 것은 자취들의 조합입니다. ';
+  else if(kept.length)m+='항목을 흐리게 할수록 무리가 커져 한 사람으로 좁히기 어려워집니다. 그만큼 자료로 알 수 있는 것도 줄어듭니다. ';
+  m+='이 가상 인구는 사람들이 고르게 퍼져 있다고 둔 것이라, 실제 인구에서는 값이 다릅니다. 10장의 차분 프라이버시는 항목을 지우는 대신 답에 잡음을 섞는 길을 택했습니다.';
+  $('st4').textContent=m}
+$('p4').addEventListener('input',draw4);
+document.querySelectorAll('#z4 button').forEach(b=>b.addEventListener('click',()=>{Z4=+b.dataset.v;draw4()}));
+document.querySelectorAll('#b4 button').forEach(b=>b.addEventListener('click',()=>{B4=b.dataset.v;draw4()}));
+document.querySelectorAll('#s4 button').forEach(b=>b.addEventListener('click',()=>{S4=+b.dataset.v;draw4()}));
+
+const ro=new ResizeObserver(()=>{draw1();draw2();draw4()});['c1','c2','c4'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>{draw1();draw2();draw3();draw4()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+run1();draw1();draw2();draw3();draw4();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은지 알 수 없다는 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 강의실 실험대. 차분하고 정확하게, 숫자는 책과 같게.
+   IDEA: 탐색은 같음만, 이름표는 다름만 반쪽씩 답한다. 둘을 합쳐도 언제나 답이 나오는 절차가 없는 자리가 있다. 현장은 한쪽으로 기울여 틀린다.
+   COLOUR: 맞음 초록, 어긋남 빨강 #B33A3A, 모름 금색, 짙은 파랑 #1F4E79. Noto Sans KR. 820px 아래에서 세로로. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--grn:#3E8E5E;--gold:#C8961E;--panel:#f6f7f9;--pa:#bcd6ee;--pb:#f0d79a;--hi:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}}
+:root[data-theme=dark]{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2.sec{font-size:clamp(20px,2.4vw,26px);margin:36px 0 6px;color:var(--navy)}
+.lede{color:var(--mute);max-width:76ch;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:14px}
+.card h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.card p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.main{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.rg{display:block;font-weight:500;font-size:15px;margin-top:8px}
+label.rg output{float:right;color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.fig{position:relative;height:420px;touch-action:none;cursor:grab}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .hint{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mute);pointer-events:none}
+.sq{position:relative;height:380px}.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pres button{min-height:40px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.status{margin-top:12px;padding:12px 14px;border-left:4px solid var(--navy);background:var(--bg);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:start;margin-top:10px}
+.pad button{min-width:52px;padding:0}
+.note{color:var(--mute);font-size:13px;margin-top:22px;max-width:86ch}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:340px}.sq{height:320px}}
+.sq2{position:relative;height:420px}.sq2>svg{position:absolute;inset:0;width:100%;height:100%}
+.pane{position:relative;height:420px;touch-action:none}.pane>svg,.pane>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;height:260px}.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil{position:relative;height:230px}.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center}
+.num b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.num span{font-size:12.5px;color:var(--mute)}
+.cell{cursor:pointer}
+@media(max-width:820px){.sq2{height:340px}}
+.cay{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;width:100%}
+.cay th,.cay td{border:1px solid var(--rule);padding:0;text-align:center;font-size:14px;height:38px;min-width:42px}
+.cay th{background:var(--bg);color:var(--mute);font-weight:600}
+.cay td{cursor:pointer}.cay td.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}.cay td.nc{outline:2px solid var(--red);outline-offset:-3px}
+.mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.mv button{min-height:42px;font-size:14px;padding:0 6px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:var(--mute);background:var(--bg);cursor:pointer}
+.gc svg{width:100%;height:70px;display:block}.gc.same{border-color:var(--grn);color:var(--ink);font-weight:600}
+.lad{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}.lad button{text-align:left;min-height:44px}
+@media(max-width:820px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px;max-height:430px;overflow:auto}
+.cfg{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px;text-align:center;font-size:12px;color:var(--mute)}
+.cfg svg{width:100%;display:block}
+.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.big2{font-size:34px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rel{border-collapse:collapse;margin-top:8px}.rel th,.rel td{width:40px;height:36px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.rel th{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}.rel td{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy)}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.chk div{border:2px solid var(--rule);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chk .ok{border-color:var(--grn);color:var(--grn)}.chk .no{border-color:var(--red);color:var(--red)}
+
+:root{--vio:#7a5ba8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vio:#b49ad9}}:root[data-theme=dark]{--vio:#b49ad9}
+.wts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.grp{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.pane{height:320px}}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;font-size:14px}
+.mt button{min-height:40px;font-size:14px;padding:0 10px}
+.mt .ar{color:var(--mute)}
+.cay td.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}.cay td.bad{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red);font-weight:700}
+.cay td small{display:block;font-size:10.5px;line-height:1;color:var(--mute);font-weight:400}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tw h3{font-size:14px;margin:0;color:var(--navy)}
+.legend{font-size:12.5px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.tw{grid-template-columns:minmax(0,1fr)}}
+.p15{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:0 auto;aspect-ratio:1}
+.p15 button{min-height:0;height:100%;font-size:clamp(18px,4vw,26px);font-weight:700;background:var(--pa);border-color:var(--rule);padding:0}
+.p15 button.e{background:transparent;border-style:dashed;cursor:default}
+.p15 button.hl{background:var(--pb)}
+.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+td.y{color:var(--grn);font-weight:700}td.n{color:var(--red);font-weight:700}
+input.wd{font:inherit;font-size:17px;letter-spacing:.06em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.7;margin-top:8px;word-break:break-all}
+td.q{color:var(--gold);font-weight:700}
+.prog td:first-child{text-align:left;font-size:13.5px}
+.node{cursor:pointer}
+</style>
+</head>
+<body>
+<a href="index.html" style="display:inline-block;margin:14px 0 0 max(4vw,16px);font:14px/1 'Noto Sans KR',system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--navy);text-decoration:none;border:1px solid var(--rule)">← 실험 목록</a>
+<main class="band">
+<h1>같은지 알 수 없다는 정리</h1>
+<p class="lede">『같은 것의 수학』 9장의 실험대입니다. 판정할 수 없다는 것 자체를 화면에 보여 줄 수는 없습니다. 대신 그 둘레를 손으로 만져 봅니다. 관계식으로 문자열을 바꿔 가는 탐색이 어디서 멈추는지 보고, 같은 일을 하는지 아무도 모르는 두 프로그램을 돌려 보고, 한쪽으로 기울인 두 검사기를 견주어 봅니다. 불가능이 옮겨 심어진 길을 따라가 보고, 끝으로 신경망을 검사하는 일이 왜 불가능이 아니라 느림의 문제인지 봅니다.</p>
+
+<h2 class="sec">실험 1 · 닿으면 같다, 닿지 않으면 모른다 (그림 9.1)</h2>
+<p class="lede">관계식을 문자열 어디에든 끼워 넣거나 빼면서 한 문자열에서 다른 문자열로 갈 수 있는지 찾습니다. 닿으면 두 문자열은 같은 원소입니다. 닿지 않을 때는 이름표를 재어 봅니다.</p>
+<div class="pres" id="gp1"><button data-g="d3">정삼각형의 대칭</button><button data-g="bs">관계식 하나짜리 무한한 군</button></div>
+<div class="two">
+  <div class="card"><div class="chart" id="c1" style="height:250px"></div><div class="path" id="pt1"></div></div>
+  <div class="card">
+    <p id="rl1" style="margin:0;font-size:14px"></p>
+    <div class="pres" id="ex1"></div>
+    <div class="wrow"><b>첫째</b><input class="wd" id="w1a" autocomplete="off" spellcheck="false"><b>둘째</b><input class="wd" id="w1b" autocomplete="off" spellcheck="false"></div>
+    <label class="rg" for="cap1">탐색할 문자열의 최대 길이 <output id="cap1o"></output></label><input id="cap1" type="range" min="6" max="12" step="1" value="10">
+    <div class="btns"><button id="go1" class="main">탐색하기</button><button id="tag1">이름표 재기</button><button id="mx1">값으로 옮겨 판정하기</button></div>
+    <div class="status" id="st1" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 2 · 두 프로그램은 같은 일을 하는가</h2>
+<p class="lede">프로그램 F는 자연수 n을 받아, n이 1이 될 때까지 ‘짝수면 2로 나누고 홀수면 3을 곱해 1을 더하기’를 되풀이한 뒤 1을 내놓습니다. 프로그램 G는 n을 받자마자 1을 내놓습니다. 넣는 값마다 같은 값을 내놓는다면 두 프로그램은 같은 일을 합니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c2" style="height:260px"></div></div>
+  <div class="card">
+    <label class="rg" for="n2">넣을 수 n <output id="n2o"></output></label><input id="n2" type="range" min="1" max="200" step="1" value="27">
+    <div class="btns"><button id="all2" class="main">1부터 100만까지 모두 넣어 보기</button></div>
+    <table class="tbl" id="tb2"></table>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 3 · 한쪽으로 기울인 두 검사기</h2>
+<p class="lede">장난감 프로그램 여덟 개가 언젠가 멈추는지 두 검사기로 검사합니다. 검사기 가는 ‘멈춘다’고 말한 것은 반드시 멈추도록, 검사기 나는 ‘멈추지 않는다’고 말한 것은 반드시 멈추지 않도록 만들었습니다.</p>
+<div class="two">
+  <div class="card" style="overflow-x:auto"><table class="tbl prog" id="tb3"></table></div>
+  <div class="card">
+    <label class="rg" for="b3">검사기 나가 실제로 돌려 보는 걸음 수 <output id="b3o"></output></label><input id="b3" type="range" min="2" max="7" step="1" value="4">
+    <div class="nums" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="num"><b id="n3a">–</b><span>가의 헛경보 (멈추는데 경고)</span></div>
+      <div class="num"><b id="n3b">–</b><span>나가 놓친 것 (안 멈추는데 통과)</span></div>
+    </div>
+    <div class="status" id="st3" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 4 · 불가능을 옮겨 심는 길 (그림 9.2)</h2>
+<p class="lede">상자를 누르면 그 자리에서 무엇이 증명되었는지 나옵니다. 화살표는 한쪽의 불가능을 다른 쪽으로 번역해 넣은 길입니다. 회색 상자는 선 안쪽, 판정이 되는 자리입니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c4" style="height:430px"></div></div>
+  <div class="card"><div class="status" id="st4" aria-live="polite" style="margin-top:0"></div></div>
+</div>
+
+<h2 class="sec">실험 5 · 불가능은 아니고 느릴 뿐 (기계의 눈으로)</h2>
+<p class="lede">입력 하나, 숨은 뉴런 몇 개짜리 ReLU 신경망입니다(가중치는 무작위로 뽑은 장난감). 이 신경망은 조각마다 직선이라, 입력 범위 −1에서 1까지를 조각으로 나눠 조각의 양 끝만 보면 ‘출력이 선을 넘지 않는가’를 빠짐없이 증명하거나 반례를 찾을 수 있습니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c5" style="height:280px"></div></div>
+  <div class="card">
+    <label class="rg" for="h5">숨은 뉴런 수 <output id="h5o"></output></label><input id="h5" type="range" min="2" max="40" step="1" value="8">
+    <label class="rg" for="t5">넘지 말아야 할 선 <output id="t5o"></output></label><input id="t5" type="range" min="-1.5" max="1.5" step="0.05" value="1">
+    <div class="btns"><button id="rn5">가중치 다시 뽑기</button></div>
+    <table class="tbl" id="tb5"></table>
+    <div class="status" id="st5" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="note">실험 1의 탐색은 관계식(과 그 역, 돌려 쓴 것)을 아무 자리에 끼워 넣거나 빼고, 무한한 군에서는 a와 a⁻¹처럼 나란한 역끼리를 지우는 것까지 한 걸음으로 칩니다. 최대 길이를 넘는 문자열은 버립니다. 그래서 ‘닿지 않음’은 언제나 ‘이 길이 안에서는’이라는 단서가 붙습니다. 무한한 군의 글자 A와 B는 a⁻¹와 b⁻¹입니다. 이 군(바움슬라그–솔리터 군의 하나)은 성질이 좋아 값으로 옮기는 판정법이 따로 있습니다. 노비코프와 분이 만든 군에서는 어떤 절차도 통하지 않는다는 것이 증명되었습니다.<br>
+실험 2의 ‘콜라츠 추측’은 1937년 무렵 로타르 콜라츠가 내놓은 물음으로, 아주 큰 수까지 컴퓨터로 확인되었지만 아직 증명되지 않았습니다.<br>
+실험 3의 프로그램과 검사기는 설명을 위해 만든 장난감입니다. 검사기 나는 프로그램을 실제로 돌려 같은 상태가 되풀이되면 ‘멈추지 않는다’고 판정하고, 멈추면 ‘멈춘다’, 걸음 수 안에 둘 다 아니면 통과시킵니다.<br>
+실험 5의 조각 수 표는 입력이 d차원이고 숨은 뉴런이 n개인 한 층짜리 신경망이 가질 수 있는 조각 수의 상한(n개 중 d개 이하를 고르는 가짓수의 합)입니다.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function size(el){const r=el.getBoundingClientRect();return[Math.max(240,r.width),Math.max(160,r.height)]}
+const mn=v=>String(v).replace('-','−');
+const BAT='1101001110',RO='1001001000';const jo=(n,a,b)=>{const d=String(n).replace(/\D/g,'').slice(-1);return mn(n)+((a==='으로'?RO:BAT)[d]==='1'?a:b)};
+const fmtBig=v=>v<1e6?Math.round(v).toLocaleString('ko-KR'):`약 10^${Math.floor(Math.log10(v))}`;
+
+/* 실험 1 */
+const inv=w=>w.split('').reverse().map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('');
+const red=w=>{const s=[];for(const c of w){const t=s[s.length-1];if(t&&t!==c&&t.toLowerCase()===c.toLowerCase())s.pop();else s.push(c)}return s.join('')};
+const GP={
+ d3:{rel:['rrr','ss','srsr'],free:false,al:/^[rs]*$/,txt:'글자: r(120도 돌리기), s(뒤집기). 관계식: rrr = 1, ss = 1, srsr = 1 (뒤집고 돌리고 다시 뒤집으면 반대로 돌린 것). 1은 아무것도 안 하기.',ex:[['rs','srr'],['rs','sr'],['rrsrs','r']]},
+ bs:{rel:['abABB'],free:true,al:/^[abAB]*$/,txt:'글자: a, b와 그 역 A(= a⁻¹), B(= b⁻¹). 관계식 하나: aba⁻¹ = bb.',ex:[['aab','bbbbaa'],['ab','ba'],['ab','b']]}};
+let G1='d3';
+function rels(R){const out=new Set();for(const r of R)for(const x of[r,inv(r)])for(let i=0;i<x.length;i++)out.add(x.slice(i)+x.slice(0,i));return[...out].filter(x=>G1==='bs'||/^[rs]*$/.test(x))}
+function search(w1,w2,cap){const g=GP[G1],RR=rels(g.rel),par=new Map([[w1,null]]),layers=[1];let Q=[w1],budget=60000;
+  if(w1===w2)return{found:true,path:[w1],layers,total:1};
+  while(Q.length){const nq=[];for(const w of Q){const nx=new Set();
+      for(const r of RR){for(let i=0;i<=w.length;i++){const x=w.slice(0,i)+r+w.slice(i);nx.add(g.free?red(x):x)}let i=w.indexOf(r);while(i>=0){const x=w.slice(0,i)+w.slice(i+r.length);nx.add(g.free?red(x):x);i=w.indexOf(r,i+1)}}
+      for(const x of nx){if(x.length>cap||par.has(x))continue;par.set(x,w);nq.push(x);
+        if(x===w2){layers.push(nq.length);const path=[];for(let y=x;y!==null;y=par.get(y))path.unshift(y);return{found:true,path,layers,total:par.size}}
+        if(par.size>budget){layers.push(nq.length);return{found:false,cut:true,layers,total:par.size}}}}
+    if(nq.length)layers.push(nq.length);Q=nq}
+  return{found:false,layers,total:par.size}}
+const PERM={r:[1,2,0],s:[0,2,1]};
+const arr=w=>{let p=[0,1,2];for(const c of w)p=PERM[c].map(i=>p[i]);return p.map(i=>'ABC'[i]).join('')};
+const asum=w=>[...w].reduce((s,c)=>s+(c==='a')-(c==='A'),0);
+const aff=w=>{let m=1,c=0;for(const ch of [...w].reverse()){const [M,C]={a:[2,0],A:[0.5,0],b:[1,1],B:[1,-1]}[ch];c=M*c+C;m=M*m}return[m,c]};
+const affS=([m,c])=>`x ↦ ${m===1?'':m}x${c?(c>0?' + ':' − ')+Math.abs(c):''}`;
+let R1=null,msg1='';
+const show=w=>w===''?'1':w;
+function draw1(){const g=GP[G1];document.querySelectorAll('#gp1 button').forEach(b=>b.classList.toggle('on',b.dataset.g===G1));$('rl1').textContent=g.txt;$('mx1').style.display=G1==='bs'?'':'none';$('cap1o').textContent=$('cap1').value;
+  const el=$('c1'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),gr=css('--grn'),gd=css('--gold');let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  if(R1){const L=R1.layers,mx=Math.max(...L),bw=Math.min(46,(W-40)/L.length-6),x0=30,base=H-30,lg=v=>Math.log10(v+1)/Math.log10(mx+1);
+    s+=`<text x="${x0}" y="16" font-size="12" fill="${mu}">걸음마다 새로 닿은 문자열의 수</text>`;
+    L.forEach((v,i)=>{const h=lg(v)*(H-70),x=x0+i*(bw+6),last=i===L.length-1;s+=`<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" rx="3" fill="${last?(R1.found?gr:gd):nv}" fill-opacity="${last?0.9:0.6}"/><text x="${x+bw/2}" y="${base-h-4}" text-anchor="middle" font-size="10.5" fill="${css('--ink')}">${v}</text><text x="${x+bw/2}" y="${base+14}" text-anchor="middle" font-size="10.5" fill="${mu}">${i}</text>`});
+    s+=`<text x="${W-8}" y="${H-4}" text-anchor="end" font-size="11" fill="${mu}">걸음 (높이는 로그 눈금)</text>`}
+  else s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${mu}">‘탐색하기’를 누르면 탐색이 퍼져 나가는 모습이 그려집니다.</text>`;
+  el.innerHTML=s+'</svg>';
+  $('pt1').textContent=R1&&R1.found?'찾은 길: '+R1.path.map(show).join(' → '):'';
+  $('st1').textContent=msg1||'두 문자열을 고르거나 적고 ‘탐색하기’를 누르세요.'}
+function words(){const g=GP[G1],a=$('w1a').value.trim(),b=$('w1b').value.trim();if(!g.al.test(a)||!g.al.test(b)){msg1=G1==='d3'?'글자는 r과 s만 쓸 수 있습니다.':'글자는 a, b, A, B만 쓸 수 있습니다.';return null}return[a,b]}
+$('go1').addEventListener('click',()=>{const w=words();if(!w){draw1();return}const cap=+$('cap1').value;if(w[0].length>cap||w[1].length>cap){msg1='문자열이 최대 길이보다 깁니다. 최대 길이를 늘리세요.';R1=null;draw1();return}
+  R1=search(w[0],w[1],cap);
+  msg1=R1.found?`닿았습니다. ${R1.path.length-1}걸음 만에 ${show(w[0])}에서 ${show(w[1])}로 갔으니(문자열 ${R1.total.toLocaleString('ko-KR')}개를 만들어 봄), 두 문자열은 같은 원소를 가리킵니다. 답이 ‘예’일 때 탐색은 언젠가 이렇게 확정해 줍니다.`
+   :`길이 ${cap} 안에서 만들 수 있는 문자열 ${R1.total.toLocaleString('ko-KR')}개를 ${R1.cut?'뒤지다 한도에 걸려 멈췄지만':'모두 뒤졌지만'} 닿지 않았습니다. 그래도 두 문자열이 다르다고 말할 수는 없습니다. 더 긴 문자열을 거쳐 돌아가는 길이 있을지 모르기 때문입니다. 최대 길이를 늘려도 마찬가지입니다. 탐색은 ‘같다’만 확정하고 ‘다르다’에는 침묵합니다. ‘이름표 재기’를 눌러 보세요.`;draw1()});
+$('tag1').addEventListener('click',()=>{const w=words();if(!w){draw1();return}
+  if(G1==='d3'){const p=w.map(arr);msg1=`이름표: 글자 ABC를 늘어놓은 결과로 바꾸면 ${show(w[0])} → ${p[0]}, ${show(w[1])} → ${p[1]}. `+(p[0]===p[1]?'값이 같습니다. 이 군은 원소가 여섯 개뿐이라 이 이름표가 완전해서, 값이 같으면 같은 원소입니다.':'값이 다르니 두 문자열은 확실히 다른 원소입니다. 탐색이 침묵하던 쪽을 이름표가 답했습니다. 이 군은 원소가 유한해서 두 도구를 함께 쓰면 언제나 답이 나옵니다.')}
+  else{const a=w.map(asum);msg1=`이름표: a의 지수 합(a는 +1, A는 −1로 센 합). 관계식 aba⁻¹ = bb의 양쪽에서 이 값이 같으니 어떻게 바꿔도 변하지 않습니다. ${show(w[0])} → ${a[0]}, ${show(w[1])} → ${a[1]}. `+(a[0]!==a[1]?'값이 다르니 두 문자열은 확실히 다른 원소입니다.':'값이 같아 이름표는 침묵합니다. '+(R1&&!R1.found?'탐색도 닿지 않고 이름표도 침묵하는 자리입니다. ':'')+'이 군에는 다행히 다른 길(‘값으로 옮겨 판정하기’)이 있습니다.')}draw1()});
+$('mx1').addEventListener('click',()=>{const w=words();if(!w){draw1();return}const f=w.map(aff),same=f[0][0]===f[1][0]&&Math.abs(f[0][1]-f[1][1])<1e-12;
+  msg1=`이 군은 a를 ‘2배 하기’, b를 ‘1 더하기’로 옮기면 관계식이 그대로 지켜지고(2배의 역, 1 더하기, 2배를 잇달아 하면 2 더하기), 이 옮김은 서로 다른 원소를 서로 다른 함수로 보냅니다. ${show(w[0])}: ${affS(f[0])}, ${show(w[1])}: ${affS(f[1])}. `+(same?'두 함수가 같으니 같은 원소입니다.':'두 함수가 다르니 다른 원소입니다.')+' 계산 몇 번으로 끝나는 판정법입니다. 노비코프와 분이 만든 군에는 이런 길이 어디에도 없다는 것이 증명되었습니다.';draw1()});
+function setG1(k){G1=k;R1=null;msg1='';const g=GP[k];$('ex1').innerHTML=g.ex.map((p,i)=>`<button data-i="${i}">${show(p[0])} · ${show(p[1])}</button>`).join('');
+  $('ex1').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const p=g.ex[+b.dataset.i];$('w1a').value=p[0];$('w1b').value=p[1];R1=null;msg1='';draw1()}));$('w1a').value=g.ex[0][0];$('w1b').value=g.ex[0][1];draw1()}
+document.querySelectorAll('#gp1 button').forEach(b=>b.addEventListener('click',()=>setG1(b.dataset.g)));$('cap1').addEventListener('input',()=>{$('cap1o').textContent=$('cap1').value});
+['w1a','w1b'].forEach(i=>$(i).addEventListener('input',()=>{R1=null;msg1='';draw1()}));
+
+/* 실험 2: 콜라츠 */
+const traj=n=>{const t=[n];while(n!==1){n=n%2?3*n+1:n/2;t.push(n)}return t};
+let all2=null;
+function draw2(){const n=+$('n2').value;$('n2o').textContent=n;const t=traj(n),mx=Math.max(...t);
+  const el=$('c2'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),L=44,Rr=10,T=14,B=26,X=i=>L+i/(Math.max(t.length-1,1))*(W-L-Rr),Y=v=>T+(1-Math.log10(v)/Math.log10(Math.max(mx,10)))*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${mu}"/><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="${mu}"/>`;
+  for(let k=0;10**k<=Math.max(mx,10);k++)s+=`<text x="${L-4}" y="${Y(10**k)+4}" text-anchor="end" font-size="10.5" fill="${mu}">${(10**k).toLocaleString('ko-KR')}</text>`;
+  s+=`<polyline points="${t.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${nv}" stroke-width="1.8"/><text x="${W-Rr}" y="${H-6}" text-anchor="end" font-size="11" fill="${mu}">F가 거친 걸음 ${t.length-1}번 (세로는 로그 눈금)</text><text x="${L+6}" y="${T+10}" font-size="11" fill="${mu}">가장 높이 올라간 값 ${mx.toLocaleString('ko-KR')}</text>`;
+  el.innerHTML=s+'</svg>';
+  $('tb2').innerHTML=`<tr><th>프로그램</th><th>n = ${n}일 때 내놓은 값</th><th>걸음</th></tr><tr><td>F</td><td>1</td><td>${t.length-1}</td></tr><tr><td>G</td><td>1</td><td>0</td></tr>`;
+  let m=`n = ${n}: F는 ${t.length-1}걸음을 돌아 1을 내놓고, G는 바로 1을 내놓습니다. 같은 값입니다. `;
+  m+=all2?`1부터 100만까지 모두 넣어 보니 F는 언제나 멈춰 1을 내놓았습니다(가장 오래 걸린 것은 n = ${all2.arg.toLocaleString('ko-KR')}, ${all2.max}걸음). 그래도 두 프로그램이 같은 일을 한다고 말할 수는 없습니다. 모든 자연수에서 F가 멈추는가는 콜라츠 추측 그 자체이고, 아직 아무도 답을 모릅니다. 두 프로그램이 같은 일을 하는지 판정하는 보편적인 절차가 있다면 이 추측도 기계적으로 풀릴 것입니다. 라이스 정리는 그런 절차가 없다고 말합니다.`:'다른 n도 넣어 보고, 한꺼번에 100만 개를 넣어 보세요.';
+  $('st2').textContent=m}
+$('n2').addEventListener('input',draw2);
+$('all2').addEventListener('click',()=>{let mx=0,arg=1;const memo=new Map([[1,0]]);const st=n=>{let k=0,x=n;const seq=[];while(!memo.has(x)){seq.push(x);x=x%2?3*x+1:x/2}let v=memo.get(x);for(let i=seq.length-1;i>=0;i--){v++;if(seq[i]<3e6)memo.set(seq[i],v)}return v};
+  for(let n=1;n<=1e6;n++){const v=st(n);if(v>mx){mx=v;arg=n}}all2={max:mx,arg};draw2()});
+
+/* 실험 3 */
+const PR3=[
+ {t:'x ← 10. x가 0이 아닌 동안 x에서 1 빼기',truth:'h',a:true,run:B=>{let x=10,k=0;while(x!==0){x--;if(++k>B)return'?'}return'h'}},
+ {t:'1부터 100까지 차례로 더하기',truth:'h',a:true,run:B=>B>=100?'h':'?'},
+ {t:'x ← 1. x가 0이 아닌 동안 x에 1 더하기',truth:'n',run:B=>'?'},
+ {t:'끝없이 되풀이: 아무것도 하지 않기',truth:'n',run:B=>'n'},
+ {t:'x ← 7. x가 0이 아닌 동안 x에서 2 빼기',truth:'n',run:B=>'?'},
+ {t:'x ← 27. x가 1이 아닌 동안 짝수면 2로 나누고 홀수면 3을 곱해 1 더하기',truth:'h',run:B=>B>=111?'h':'?'},
+ {t:'n ← 4. 두 소수의 합으로 쓸 수 없는 짝수 n을 찾을 때까지 n에 2 더하기',truth:'q',run:B=>'?'},
+ {t:'x ← 1. x가 1,000,000이 아닌 동안 x에 1 더하기',truth:'h',run:B=>B>=999999?'h':'?'}];
+function draw3(){const B=10**+$('b3').value;$('b3o').textContent=B.toLocaleString('ko-KR')+'걸음';
+  const T={h:'멈춤',n:'안 멈춤',q:'아무도 모름'};let fa=0,ms=0,fl=[],mi=[];
+  let t='<tr><th>프로그램</th><th>사실</th><th>검사기 가</th><th>검사기 나</th></tr>';
+  PR3.forEach((p,i)=>{const a=p.a?'멈춤':'경고',b=p.run(B),bs={h:'멈춤',n:'안 멈춤','?':'통과'}[b];
+    if(!p.a&&p.truth==='h'){fa++;fl.push(i+1)}if(b==='?'&&p.truth==='n'){ms++;mi.push(i+1)}
+    t+=`<tr><td>${i+1}. ${p.t}</td><td class="${p.truth==='q'?'q':''}">${T[p.truth]}</td><td class="${p.a?'y':(p.truth==='h'?'n':'')}">${a}</td><td class="${b==='?'?(p.truth==='n'?'n':''):'y'}">${bs}</td></tr>`});
+  $('tb3').innerHTML=t;$('n3a').textContent=fa;$('n3b').textContent=ms;
+  $('st3').textContent=`검사기 가는 ‘멈춤’이라 말한 것이 틀린 적이 없지만, 멀쩡히 멈추는 ${fl.join('번과 ')}번에도 경고를 띄웁니다(헛경보 ${fa}개). 검사기 나는 ‘안 멈춤’이라 말한 것이 틀린 적이 없지만, 영원히 도는 ${mi.join('번과 ')}번을 통과시킵니다(놓침 ${ms}개). 돌려 보는 걸음 수를 늘리면 나가 ‘멈춤’을 확인하는 것은 늘어도, 놓친 것은 줄지 않습니다. 7번은 어느 쪽도 답할 수 없습니다(골드바흐 추측). 모든 프로그램에 대해 헛경보도 놓침도 없는 검사기는 만들 수 없다는 것이 정지 문제와 라이스 정리가 말하는 바입니다. 남는 일은 어느 쪽으로 틀릴지를 고르는 것입니다.`}
+$('b3').addEventListener('input',draw3);
+
+/* 실험 4 */
+const N4=[
+ {id:'g',x:.5,y:.06,l:['괴델 1931','수학 안의 한계'],d:'1931년 괴델이 수학의 안쪽에서 발견한 한계입니다. 아래의 결과들은 모두 튜링이 연 자리에서 나왔고, 그 자리가 다시 여기와 이어져 있습니다. 수학이 자기 자신에 대해 말한 결과들입니다.'},
+ {id:'t',x:.5,y:.21,l:['튜링 1936','정지 문제'],d:'1936년 튜링은 프로그램 하나가 언젠가 멈추는지 영원히 도는지를 판정하는 절차가 없음을 보였습니다. 실험 3의 두 검사기가 둘 다 어딘가에서 틀리는 까닭입니다.'},
+ {id:'r',x:.24,y:.38,l:['라이스 1953','같은 일을 하는가'],d:'1953년 라이스: 프로그램이 무엇을 하는지에 관한 성질은, 아주 시시한 것을 빼면 하나도 판정할 수 없습니다. 두 프로그램이 같은 일을 하는가도 여기 듭니다. 실험 2가 이 자리입니다.'},
+ {id:'w',x:.76,y:.38,l:['노비코프 1955 · 분 1958','군의 단어 문제'],d:'1955년 노비코프, 1958년 분: 관계식 몇 줄로 적은 어떤 군에서는 두 문자열이 같은 원소를 가리키는지 판정하는 알고리즘이 없습니다. 1911년 덴이 첫째로 꼽은 물음입니다. 실험 1은 이 자리의 둘레, 판정이 되는 군들입니다.'},
+ {id:'z',x:.76,y:.56,l:['자명군인가','관계식이 모두 뭉개는가'],d:'관계식 몇 줄이 만드는 군이 원소 하나짜리(자명군)인가. 단어 문제의 결과를 바탕으로 이 물음도 판정할 수 없다는 것이 곧 증명되었습니다.'},
+ {id:'m',x:.76,y:.74,l:['마르코프 1958','4차원 다양체'],d:'1958년 마르코프: 4차원 이상의 닫힌 다양체 둘이 같은지 가려내는, 모든 경우에 통하는 알고리즘은 없습니다. 4차원부터는 관계식 몇 줄로 적을 수 있는 군이면 무엇이든 다양체에 딸린 고리의 군으로 나타날 수 있어서, 군의 물음을 다양체의 물음으로 옮겨 심을 수 있었습니다.'},
+ {id:'n',x:.24,y:.56,l:['학습을 마친 신경망','느림의 벽'],gray:1,d:'선 안쪽: 학습을 마친 신경망은 정해진 횟수의 계산 뒤 반드시 멈추므로 라이스 정리의 바깥에 있습니다. 대신 검사가 NP-완전이라는 느림의 벽 앞에 섭니다. 실험 5가 이 자리입니다.'},
+ {id:'f',x:.24,y:.74,l:['유한군','다 세어 보면 된다'],gray:1,d:'선 안쪽: 원소가 유한한 군의 단어 문제는 다 세어 보면 풀립니다. 실험 1의 정삼각형 대칭이 그렇고, 관계식 하나짜리 무한한 군처럼 성질이 좋은 군에도 깔끔한 절차가 있습니다.'},
+ {id:'s',x:.24,y:.92,l:['2·3차원 다양체','종수, 페렐만 이후'],gray:1,d:'선 안쪽: 2차원 닫힌 곡면은 종수 하나로 끝나고, 3차원도 페렐만 이후 분류하는 길이 열렸습니다. 3차원까지는 나타날 수 있는 군이 제한되어 있어 군의 곤란이 흘러들어 오지 않습니다.'},
+ {id:'k',x:.76,y:.92,l:['고리가 모두 풀리는','4차원 다양체 (1982)'],gray:1,d:'선 안쪽: 4차원에서도 범위를 좁혀 고리가 모두 풀리는 다양체만 놓고 보면, 위상적으로 분류할 수 있다는 것이 1982년에 밝혀졌습니다. 불가능한 것은 모든 경우에 통하는 하나의 절차뿐입니다.'}];
+const E4=[['g','t'],['t','r'],['t','w'],['w','z'],['z','m']];
+let sel4='t';
+function draw4(){const el=$('c4'),[W,H]=size(el),ink=css('--ink'),mu=css('--mute'),nv=css('--navy'),rd=css('--red');const bw=Math.min(W*0.44,210),bh=40,P=id=>{const n=N4.find(v=>v.id===id);return[n.x*W,n.y*(H-24)+12]};
+  let s=`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${rd}"/></marker></defs>`;
+  E4.forEach(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b),dy=y2>y1?bh/2:0;s+=`<line x1="${x1}" y1="${y1+bh/2}" x2="${x2}" y2="${y2-bh/2-3}" stroke="${rd}" stroke-width="2" marker-end="url(#a4)"/>`});
+  N4.forEach(n=>{const [x,y]=P(n.id),on=n.id===sel4;s+=`<g class="node" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.l.join(' ')}"><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="8" fill="${n.gray?css('--panel'):'var(--bg)'}" stroke="${on?nv:(n.gray?mu:ink)}" stroke-width="${on?3:1.3}" ${n.gray?'stroke-dasharray="4 3"':''}/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="12" font-weight="700" fill="${n.gray?mu:ink}">${n.l[0]}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-size="11" fill="${mu}">${n.l[1]}</text></g>`});
+  el.innerHTML=s+'</svg>';
+  const n=N4.find(v=>v.id===sel4);$('st4').innerHTML=`<b>${n.l.join(' · ')}</b><br>${n.d}`+(n.gray?'':'<br><br>재료는 군, 다양체, 프로그램으로 제각각이지만 결론은 하나입니다. 두 대상이 같은지 판정하는 보편적인 절차가 없습니다. 판정할 수 없다는 것이 아무것도 모른다는 뜻은 아니어서, 회색 상자처럼 범위를 좁히면 판정이 되는 자리가 많습니다.')}
+$('c4').addEventListener('click',e=>{const g=e.target.closest('.node');if(g){sel4=g.dataset.id;draw4()}});
+$('c4').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel4=g.dataset.id;draw4()}});
+
+/* 실험 5 */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let seed5=7,NET=null;
+function build5(){const n=+$('h5').value,R=rng(seed5*1000+n),g=()=>{const u=1-R(),v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  NET=[...Array(n)].map(()=>({w:g()*2.2,b:(R()*2-1)*1.6,v:g()}));let m=0;for(let i=0;i<=400;i++)m=Math.max(m,Math.abs(f5(-1+i/200)));const k=1.3/(m||1);NET.forEach(u=>u.v*=k)}
+const f5=x=>NET.reduce((s,u)=>s+u.v*Math.max(0,u.w*x+u.b),0);
+const lgam=z=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let x=z,y=z,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)};
+const lC=(n,k)=>lgam(n+1)-lgam(k+1)-lgam(n-k+1);
+function regions(n,d){const ls=[];for(let i=0;i<=Math.min(n,d);i++)ls.push(lC(n,i));const m=Math.max(...ls);return(m+Math.log(ls.reduce((s,v)=>s+Math.exp(v-m),0)))/Math.LN10}
+const fmtL=l=>l<6?Math.round(10**l).toLocaleString('ko-KR'):`약 10^${Math.floor(l)}`;
+function draw5(){const n=+$('h5').value,th=+$('t5').value;$('h5o').textContent=n+'개';$('t5o').textContent=th.toFixed(2);
+  const bp=NET.map(u=>-u.b/u.w).filter(x=>x>-1&&x<1).sort((a,b)=>a-b),pts=[-1,...bp,1];
+  let worst=-Infinity,wx=0;pts.forEach(x=>{const v=f5(x);if(v>worst){worst=v;wx=x}});const ok=worst<=th;
+  const el=$('c5'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),rd=css('--red'),gr=css('--grn');
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const v=f5(-1+i/100);lo=Math.min(lo,v);hi=Math.max(hi,v)}lo=Math.min(lo,th)-0.2;hi=Math.max(hi,th)+0.2;
+  const L=34,Rr=10,T=12,B=24,X=x=>L+(x+1)/2*(W-L-Rr),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<pts.length-1;i++)if(i%2===0)s+=`<rect x="${X(pts[i])}" y="${T}" width="${X(pts[i+1])-X(pts[i])}" height="${H-T-B}" fill="${nv}" fill-opacity=".07"/>`;
+  s+=`<line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="${mu}"/>`;[-1,0,1].forEach(x=>s+=`<text x="${X(x)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${mu}">${mn(x)}</text>`);
+  s+=`<line x1="${L}" y1="${Y(th)}" x2="${W-Rr}" y2="${Y(th)}" stroke="${rd}" stroke-dasharray="6 4"/><text x="${W-Rr}" y="${Y(th)-5}" text-anchor="end" font-size="11" fill="${rd}">넘지 말아야 할 선</text>`;
+  s+=`<polyline points="${pts.map(x=>X(x)+','+Y(f5(x))).join(' ')}" fill="none" stroke="${nv}" stroke-width="2.2"/>`;
+  pts.forEach(x=>s+=`<circle cx="${X(x)}" cy="${Y(f5(x))}" r="3" fill="${nv}"/>`);
+  if(!ok)s+=`<circle cx="${X(wx)}" cy="${Y(worst)}" r="7" fill="none" stroke="${rd}" stroke-width="2.5"/>`;
+  el.innerHTML=s+'</svg>';
+  $('tb5').innerHTML=`<tr><th>입력의 차원</th><th>숨은 뉴런</th><th>조각 수의 상한</th></tr>`+[[1,n],[2,n],[10,n],[784,n],[784,1000]].map(([d,k])=>`<tr><td>${d}${d===784?' (28×28 그림)':''}</td><td>${k}</td><td>${fmtL(regions(k,d))}</td></tr>`).join('');
+  $('st5').textContent=(ok?`증명됨: 조각 ${pts.length-1}개의 양 끝 ${pts.length}곳만 계산했더니 가장 큰 출력이 ${jo(worst.toFixed(3),'으로','로')} 선 ${th.toFixed(2)} 아래입니다. 조각마다 직선이니 그 사이 어디서도 선을 넘지 않습니다.`:`반례 발견: x = ${wx.toFixed(3)}에서 출력이 ${jo(worst.toFixed(3),'으로','로')} 선 ${jo(th.toFixed(2),'을','를')} 넘습니다(빨간 원). 조각 ${pts.length-1}개의 양 끝만 보고 찾았습니다.`)+` 답은 언제나 나옵니다. 문제는 크기입니다. 입력이 한 줄이면 조각이 많아야 뉴런 수 + 1개지만, 입력의 차원이 커지면 조각 수가 표처럼 폭발합니다. 판정할 수 없는 것이 아니라, 판정이 감당할 수 없을 만큼 느려지는 것입니다.`}
+['h5'].forEach(i=>$(i).addEventListener('input',()=>{build5();draw5()}));$('t5').addEventListener('input',draw5);$('rn5').addEventListener('click',()=>{seed5++;build5();draw5()});
+
+const ro=new ResizeObserver(()=>{draw1();draw2();draw4();draw5()});['c1','c2','c4','c5'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>{draw1();draw2();draw3();draw4();draw5()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+setG1('d3');draw2();draw3();draw4();build5();draw5();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기계가 배우는 유사도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 강의실 실험대. 차분하고 정확하게, 숫자는 책과 같게.
+   IDEA: 가까움은 정도이고, 같음은 판정이다. 그 사이에 선 하나가 있고, 선을 긋는 순간 추이성이 깨진다(두 배까지만).
+   COLOUR: 앨범마다 빨강·파랑·금색·초록·보라, 짙은 파랑 #1F4E79, 어긋남 표시는 빨강 #B33A3A. Noto Sans KR. 820px 아래에서 세로로. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--grn:#3E8E5E;--gold:#C8961E;--panel:#f6f7f9;--pa:#bcd6ee;--pb:#f0d79a;--hi:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}}
+:root[data-theme=dark]{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2.sec{font-size:clamp(20px,2.4vw,26px);margin:36px 0 6px;color:var(--navy)}
+.lede{color:var(--mute);max-width:76ch;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:14px}
+.card h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.card p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.main{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.rg{display:block;font-weight:500;font-size:15px;margin-top:8px}
+label.rg output{float:right;color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.fig{position:relative;height:420px;touch-action:none;cursor:grab}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .hint{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mute);pointer-events:none}
+.sq{position:relative;height:380px}.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pres button{min-height:40px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.status{margin-top:12px;padding:12px 14px;border-left:4px solid var(--navy);background:var(--bg);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:start;margin-top:10px}
+.pad button{min-width:52px;padding:0}
+.note{color:var(--mute);font-size:13px;margin-top:22px;max-width:86ch}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:340px}.sq{height:320px}}
+.sq2{position:relative;height:420px}.sq2>svg{position:absolute;inset:0;width:100%;height:100%}
+.pane{position:relative;height:420px;touch-action:none}.pane>svg,.pane>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;height:260px}.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil{position:relative;height:230px}.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center}
+.num b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.num span{font-size:12.5px;color:var(--mute)}
+.cell{cursor:pointer}
+@media(max-width:820px){.sq2{height:340px}}
+.cay{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;width:100%}
+.cay th,.cay td{border:1px solid var(--rule);padding:0;text-align:center;font-size:14px;height:38px;min-width:42px}
+.cay th{background:var(--bg);color:var(--mute);font-weight:600}
+.cay td{cursor:pointer}.cay td.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}.cay td.nc{outline:2px solid var(--red);outline-offset:-3px}
+.mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.mv button{min-height:42px;font-size:14px;padding:0 6px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:var(--mute);background:var(--bg);cursor:pointer}
+.gc svg{width:100%;height:70px;display:block}.gc.same{border-color:var(--grn);color:var(--ink);font-weight:600}
+.lad{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}.lad button{text-align:left;min-height:44px}
+@media(max-width:820px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px;max-height:430px;overflow:auto}
+.cfg{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px;text-align:center;font-size:12px;color:var(--mute)}
+.cfg svg{width:100%;display:block}
+.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.big2{font-size:34px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rel{border-collapse:collapse;margin-top:8px}.rel th,.rel td{width:40px;height:36px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.rel th{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}.rel td{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy)}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.chk div{border:2px solid var(--rule);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chk .ok{border-color:var(--grn);color:var(--grn)}.chk .no{border-color:var(--red);color:var(--red)}
+
+:root{--vio:#7a5ba8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vio:#b49ad9}}:root[data-theme=dark]{--vio:#b49ad9}
+.wts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.grp{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.pane{height:320px}}
+</style>
+</head>
+<body>
+<a href="index.html" style="display:inline-block;margin:14px 0 0 max(4vw,16px);font:14px/1 'Noto Sans KR',system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--navy);text-decoration:none;border:1px solid var(--rule)">← 실험 목록</a>
+<main class="band">
+<h1>기계가 배우는 유사도</h1>
+<p class="lede">『같은 것의 수학』 11장의 실험대입니다. 가까운 것끼리 이어 붙이면 먼 것이 한 무리에 들어오는 자리를 보고, 임계값 하나를 옮겨 같은 점들이 다르게 묶이는 것을 봅니다. 이어서 같은 선 하나가 두 집단에 다른 결과를 내는 모습과, 푸앵카레가 들여다본 추의 무게를 직접 견주어 봅니다. 여기 나오는 점과 점수는 모두 설명을 위해 만든 장난감 자료입니다.</p>
+
+<h2 class="sec">실험 1 · 짧은 걸음을 이어 가면 (그림 11.1)</h2>
+<p class="lede">점 하나가 사진 한 장의 좌표입니다. 거리가 선(임계값) 안쪽인 두 사진은 같은 사람으로 판정되어 실선으로 이어지고, 이어진 사진들은 한 앨범(같은 색)에 묶입니다. 점을 끌어 옮겨 보세요.</p>
+<div class="two">
+  <div class="card"><div class="pane" id="c1"></div></div>
+  <div class="card">
+    <div class="pres" id="pr1"><button data-p="three">사진 세 장 (그림 11.1)</button><button data-p="six">사진 여섯 장</button><button data-p="edge">딱 두 배</button></div>
+    <label class="rg" for="r1">같다고 볼 거리 (선) <output id="r1o"></output></label><input id="r1" type="range" min="0.5" max="4" step="0.05" value="2.7">
+    <div class="status" id="st1" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 2 · 같은 점들, 다른 선 (그림 11.2)</h2>
+<p class="lede">가상의 세 사람이 찍힌 사진 36장입니다. 모양(●■▲)은 실제로 누구인지, 색은 기계가 묶은 앨범입니다. 선을 옮기면 앨범의 개수와 크기가 함께 달라지고, 잘못 묶는 쌍과 놓치는 쌍이 서로 맞바뀝니다.</p>
+<div class="two">
+  <div class="card"><div class="pane" id="c2"></div></div>
+  <div class="card">
+    <label class="rg" for="r2">같다고 볼 거리 (선) <output id="r2o"></output></label><input id="r2" type="range" min="0.1" max="2.5" step="0.02" value="0.6">
+    <div class="pres" id="md2"><button data-m="alb">앨범으로 묶기 (추이성으로 닫기)</button><button data-m="pair">쌍마다 판정만</button></div>
+    <div class="nums">
+      <div class="num"><b id="n2a">–</b><span>앨범 수</span></div>
+      <div class="num"><b id="n2b">–</b><span>가장 큰 앨범</span></div>
+      <div class="num"><b id="n2c">–</b><span>잘못 묶은 쌍</span></div>
+      <div class="num"><b id="n2d">–</b><span>놓친 쌍</span></div>
+    </div>
+    <div class="chart" id="c2b" style="height:190px;margin-top:8px"></div>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 3 · 선은 하나, 지나가는 사람은 여럿</h2>
+<p class="lede">얼굴 두 장을 견준 유사도 점수의 분포입니다(장난감 분포). 위는 학습 자료에 많이 들어 있던 집단 가, 아래는 적게 들어 있던 집단 나입니다. 초록은 같은 사람의 쌍, 회색은 다른 사람의 쌍이고, 선보다 오른쪽이면 ‘같다’고 판정합니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c3" style="height:380px"></div></div>
+  <div class="card">
+    <label class="rg" for="t3">같다고 볼 점수 (선) <output id="t3o"></output></label><input id="t3" type="range" min="0.2" max="0.95" step="0.01" value="0.58">
+    <div class="pres" id="md3"><button data-m="one">두 집단에 같은 선</button><button data-m="match">잘못 같다는 비율을 1%로 맞추기 (집단마다 다른 선)</button></div>
+    <table class="tbl grp" id="tb3"></table>
+    <div class="status" id="st3" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 4 · 10그램과 11그램은 같고 (생각해 보기)</h2>
+<p class="lede">페히너의 실험처럼, 손은 차이가 구별 한계보다 작은 두 추를 구별하지 못합니다. 추 두 개를 차례로 눌러 견주거나, 이웃끼리 이어 붙여 보세요.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c4" style="height:250px"></div></div>
+  <div class="card">
+    <label class="rg" for="d4">손이 구별하는 한계 <output id="d4o"></output></label><input id="d4" type="range" min="0.5" max="3" step="0.25" value="1.5">
+    <label class="rg" for="s4">추 사이의 간격 <output id="s4o"></output></label><input id="s4" type="range" min="0.5" max="2" step="0.25" value="1">
+    <div class="btns"><button id="ch4" class="main">이웃끼리 이어 붙이기</button><button id="dir4">처음과 끝을 바로 견주기</button></div>
+    <div class="status" id="st4" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="note">실험 1과 2의 점은 높은 차원의 좌표를 평면에 옮겨 놓았다고 치고 그린 장난감입니다. 거리는 평면의 보통 거리이고, 앨범은 선 안쪽인 쌍을 이어 붙여 만든 무리(이어진 덩어리)입니다. 실험 2의 사진은 세 사람마다 12장씩, 고정된 난수로 흩어 놓았습니다. 쌍은 모두 630개로, 같은 사람의 쌍이 198개, 다른 사람의 쌍이 432개입니다.<br>
+실험 3의 점수 분포는 정규분포로 가정한 장난감이며 실제 얼굴 인식 시스템의 수치가 아닙니다. 집단 가는 같은 사람 평균 0.78, 다른 사람 평균 0.38, 집단 나는 각각 0.66과 0.50으로 두었습니다.<br>
+실험 4의 ‘구별 못 함’은 두 추의 무게 차이가 한계보다 작을 때입니다. 한계 1.5그램이면 10그램과 11그램은 구별되지 않고 10그램과 12그램은 구별되어, 책에 나온 결과와 같습니다.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function size(el){const r=el.getBoundingClientRect();return[Math.max(240,r.width),Math.max(160,r.height)]}
+const f2=v=>v.toFixed(2),pc=v=>(v*100<10&&v>0?(v*100).toFixed(1):Math.round(v*100))+'%';
+const BAT='1101001110',RO='1001001000';const jo=(n,a,b)=>{const d=String(n).replace(/\D/g,'').slice(-1);return String(n)+((a==='으로'?RO:BAT)[d]==='1'?a:b)};
+const CL=['--red','--blue','--gold','--grn','--vio'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WW=10,WH=6;
+function frame(el,bb){const [x0,y0,x1,y1]=bb||[0,0,WW,WH],ww=x1-x0,hh=y1-y0,[W,H]=size(el),sc=Math.min(W/ww,H/hh),ox=(W-ww*sc)/2,oy=(H-hh*sc)/2;return{W,H,sc,X:x=>ox+(x-x0)*sc,Y:y=>oy+(y1-y)*sc,ix:px=>(px-ox)/sc+x0,iy:py=>y1-(py-oy)/sc}}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function comps(P,t){const n=P.length,par=[...Array(n).keys()],f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(dist(P[i],P[j])<=t+1e-9)par[f(i)]=f(j);return P.map((_,i)=>f(i))}
+
+/* 실험 1 */
+const PR1={three:{r:2.7,p:[[2.6,3.4],[5,2.5],[7.4,3.4]]},six:{r:1.8,p:[[1,3.6],[2.6,3.0],[4.2,2.7],[5.8,2.7],[7.4,3.0],[9,3.6]]},edge:{r:2.5,p:[[2.5,3],[5,3],[7.5,3]]}};
+let P1=[],sel1=1,drag=-1;
+function setPre1(k){const q=PR1[k];P1=q.p.map((v,i)=>({n:'ABCDEF'[i],x:v[0],y:v[1]}));$('r1').value=q.r;sel1=Math.min(1,P1.length-1);draw1()}
+function hops(P,t,s,e){const n=P.length,prev=new Array(n).fill(-2);prev[s]=-1;const Q=[s];while(Q.length){const u=Q.shift();if(u===e)break;for(let v=0;v<n;v++)if(prev[v]===-2&&v!==u&&dist(P[u],P[v])<=t+1e-9){prev[v]=u;Q.push(v)}}
+  const path=[];for(let v=e;v!==-1;v=prev[v])path.unshift(v);return path}
+function draw1(){const t=+$('r1').value;$('r1o').textContent=f2(t);const el=$('c1'),F=frame(el),ink=css('--ink'),mu=css('--mute'),rd=css('--red');
+  const cm=comps(P1,t),roots=[...new Set(cm)],ci=i=>roots.indexOf(cm[i]);
+  let far=null;for(let i=0;i<P1.length;i++)for(let j=i+1;j<P1.length;j++)if(cm[i]===cm[j]){const d=dist(P1[i],P1[j]);if(d>t+1e-9&&(!far||d>far.d))far={i,j,d}}
+  let s=`<svg viewBox="0 0 ${F.W} ${F.H}">`;
+  const S=P1[sel1];s+=`<circle cx="${F.X(S.x)}" cy="${F.Y(S.y)}" r="${t*F.sc}" fill="${css('--blue')}" fill-opacity=".08" stroke="${css('--blue')}" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
+  for(let i=0;i<P1.length;i++)for(let j=i+1;j<P1.length;j++){const d=dist(P1[i],P1[j]);if(d<=t+1e-9){const a=P1[i],b=P1[j];s+=`<line x1="${F.X(a.x)}" y1="${F.Y(a.y)}" x2="${F.X(b.x)}" y2="${F.Y(b.y)}" stroke="${ink}" stroke-width="2.2"/><text x="${(F.X(a.x)+F.X(b.x))/2}" y="${(F.Y(a.y)+F.Y(b.y))/2+18}" text-anchor="middle" font-size="12" fill="${mu}">${f2(d)}</text>`}}
+  if(far){const a=P1[far.i],b=P1[far.j],mx=(F.X(a.x)+F.X(b.x))/2,myy=Math.min(F.Y(a.y),F.Y(b.y))-34;s+=`<line x1="${F.X(a.x)}" y1="${F.Y(a.y)}" x2="${F.X(b.x)}" y2="${F.Y(b.y)}" stroke="${rd}" stroke-width="2" stroke-dasharray="6 5"/><text x="${mx}" y="${Math.max(16,myy)}" text-anchor="middle" font-size="13" font-weight="700" fill="${rd}" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4">${a.n}–${b.n} 거리 ${f2(far.d)} (선의 ${(far.d/t).toFixed(2)}배)</text>`}
+  P1.forEach((p,i)=>{const solo=cm.filter(c=>c===cm[i]).length===1;s+=`<circle cx="${F.X(p.x)}" cy="${F.Y(p.y)}" r="16" fill="${solo?'var(--bg)':`var(${CL[ci(i)%5]})`}" stroke="${ink}" stroke-width="${i===sel1?3:1.6}"/><text x="${F.X(p.x)}" y="${F.Y(p.y)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${solo?ink:'#fff'}">${p.n}</text>`});
+  el.innerHTML=s+'</svg><span class="hint">점을 끌어 옮기세요. 점선 원은 고른 점에서 선까지의 범위입니다.</span>';
+  const na=roots.length;let m=`앨범 ${na}개. `;
+  if(far){const a=P1[far.i],b=P1[far.j],path=hops(P1,t,far.i,far.j),k=path.length-1,nm=path.map(i=>P1[i].n).join('–');
+    m+=`${a.n}와 ${b.n}는 ${nm}로 이어져 한 앨범에 묶였습니다. 걸음 하나하나는 선 ${f2(t)} 안쪽인데, ${a.n}와 ${b.n}를 바로 재면 ${jo(f2(far.d),'으로','로')} 선의 ${(far.d/t).toFixed(2)}배입니다. 추이성이 깨진 자리입니다. 삼각부등식이 보장하는 것은 걸음 수 × 선, 곧 ${k} × ${f2(t)} = ${f2(k*t)}까지뿐입니다`+(k===2?'. 추이성은 깨지되, 두 배까지만 깨집니다.':'. 걸음이 늘면 어긋남의 상한도 함께 늡니다.')}
+  else{let edge=false;for(let i=0;i<P1.length;i++)for(let j=i+1;j<P1.length;j++)if(cm[i]===cm[j]){const d=dist(P1[i],P1[j]);if(d>t-1e-6&&d<=t+1e-6&&P1.length===3)edge=true}
+    const close=P1.length===3&&cm[0]===cm[2]?(()=>{const d=dist(P1[0],P1[2]),dd=dist(P1[0],P1[1])+dist(P1[1],P1[2]);return Math.abs(d-dd)<1e-6&&Math.abs(d-2*t)<1e-6})():false;
+    m+=na===P1.length?'선이 좁아 모든 사진이 따로 있습니다. 선을 넓혀 보세요.':`지금은 같은 앨범의 모든 쌍이 직접 재도 선 안쪽이라, 추이성이 지켜집니다. 선을 좁히거나 점을 벌려 보세요.`;
+    if(edge&&!close){}
+  }
+  if(P1.length===3&&cm[0]===cm[1]&&cm[1]===cm[2]){const d=dist(P1[0],P1[2]),u=dist(P1[0],P1[1]),v=dist(P1[1],P1[2]);if(Math.abs(d-(u+v))<0.02&&Math.abs(u-t)<0.02&&Math.abs(v-t)<0.02)m=`앨범 1개. A, B, C가 한 줄에 놓이고 두 걸음이 모두 선과 같은 길이(${f2(t)})라, A와 C의 거리는 ${jo(f2(d),'으로','로')}, 꼭 선의 두 배입니다. 삼각부등식의 상한에 딱 닿은 자리로, 어긋남이 이보다 커질 수는 없습니다.`}
+  $('st1').textContent=m}
+$('r1').addEventListener('input',draw1);document.querySelectorAll('#pr1 button').forEach(b=>b.addEventListener('click',()=>setPre1(b.dataset.p)));
+{const el=$('c1');const pt=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ el.addEventListener('pointerdown',e=>{const F=frame(el),[px,py]=pt(e);let best=-1,bd=30;P1.forEach((p,i)=>{const d=Math.hypot(F.X(p.x)-px,F.Y(p.y)-py);if(d<bd){bd=d;best=i}});if(best>=0){drag=best;sel1=best;el.setPointerCapture(e.pointerId);draw1();e.preventDefault()}});
+ el.addEventListener('pointermove',e=>{if(drag<0)return;const F=frame(el),[px,py]=pt(e);P1[drag].x=Math.max(0.3,Math.min(WW-0.3,F.ix(px)));P1[drag].y=Math.max(0.3,Math.min(WH-0.3,F.iy(py)));draw1()});
+ const up=()=>{drag=-1};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
+
+/* 실험 2: 가상의 세 사람, 12장씩 */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R2=rng(1122),gauss=()=>{const u=1-R2(),v=R2();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const CEN=[[3.2,3.3],[5.4,2.6],[6.9,3.9]],P2=[];
+CEN.forEach((c,g)=>{for(let k=0;k<12;k++)P2.push({g,x:Math.max(0.3,Math.min(WW-0.3,c[0]+0.62*gauss())),y:Math.max(0.3,Math.min(WH-0.3,c[1]+0.62*gauss()))})});
+let M2='alb';const BB2=(()=>{const xs=P2.map(p=>p.x),ys=P2.map(p=>p.y);return[Math.min(...xs)-0.4,Math.min(...ys)-0.4,Math.max(...xs)+0.4,Math.max(...ys)+0.4]})();
+function err2(t,mode){let w=0,ms=0;const cm=mode==='alb'?comps(P2,t):null;
+  for(let i=0;i<P2.length;i++)for(let j=i+1;j<P2.length;j++){const same=mode==='alb'?cm[i]===cm[j]:dist(P2[i],P2[j])<=t+1e-9;if(same&&P2[i].g!==P2[j].g)w++;if(!same&&P2[i].g===P2[j].g)ms++}return{w,ms,cm}}
+const TS=[];for(let t=0.1;t<=2.5001;t+=0.02)TS.push(+t.toFixed(2));
+function shape(g,x,y,r,fill,stroke,sw){if(g===0)return`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;if(g===1)return`<rect x="${x-r*0.9}" y="${y-r*0.9}" width="${r*1.8}" height="${r*1.8}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;return`<path d="M${x},${y-r*1.15}L${x+r*1.05},${y+r*0.75}L${x-r*1.05},${y+r*0.75}z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
+function draw2(){const t=+$('r2').value;$('r2o').textContent=f2(t);document.querySelectorAll('#md2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===M2));
+  const el=$('c2'),F=frame(el,BB2),ink=css('--ink'),mu=css('--mute'),rd=css('--red'),E=err2(t,M2),PE=err2(t,'pair');
+  let s=`<svg viewBox="0 0 ${F.W} ${F.H}">`;
+  for(let i=0;i<P2.length;i++)for(let j=i+1;j<P2.length;j++)if(dist(P2[i],P2[j])<=t+1e-9){const a=P2[i],b=P2[j],x=a.g!==b.g;s+=`<line x1="${F.X(a.x)}" y1="${F.Y(a.y)}" x2="${F.X(b.x)}" y2="${F.Y(b.y)}" stroke="${x?rd:mu}" stroke-opacity="${x?0.9:0.45}" stroke-width="${x?2:1.2}"/>`}
+  let fillOf;if(M2==='alb'){const cnt={};E.cm.forEach(c=>cnt[c]=(cnt[c]||0)+1);const order=Object.keys(cnt).filter(k=>cnt[k]>1).sort((a,b)=>cnt[b]-cnt[a]);fillOf=i=>{const k=order.indexOf(String(E.cm[i]));return k<0?'var(--bg)':k<5?`var(${CL[k]})`:mu}}
+  else fillOf=i=>'var(--bg)';
+  P2.forEach((p,i)=>{s+=shape(p.g,F.X(p.x),F.Y(p.y),8,fillOf(i),ink,1.5)});
+  el.innerHTML=s+'</svg><span class="hint">빨간 선은 다른 사람끼리 ‘같다’고 판정된 쌍입니다.</span>';
+  const cnt={};E.cm&&E.cm.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  $('n2a').textContent=M2==='alb'?Object.keys(cnt).length:'–';$('n2b').textContent=M2==='alb'?Math.max(...Object.values(cnt))+'장':'–';$('n2c').textContent=E.w;$('n2d').textContent=E.ms;
+  // 맞바꿈 곡선
+  const c=$('c2b'),[W,H]=size(c),L=34,Rr=8,T=10,B=26,x=v=>L+(v-0.1)/2.4*(W-L-Rr),y=v=>T+(1-v)*(H-T-B);
+  const cv=TS.map(tt=>err2(tt,M2));let g=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" y1="${y(0)}" x2="${W-Rr}" y2="${y(0)}" stroke="${mu}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${y(0)}" stroke="${mu}"/>`;
+  [0,0.5,1].forEach(v=>g+=`<text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${mu}">${v*100}%</text>`);
+  [0.5,1,1.5,2,2.5].forEach(v=>g+=`<text x="${x(v)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${mu}">${v}</text>`);
+  g+=`<polyline fill="none" stroke="${rd}" stroke-width="2" points="${TS.map((tt,k)=>x(tt)+','+y(cv[k].w/432)).join(' ')}"/><polyline fill="none" stroke="${css('--blue')}" stroke-width="2" points="${TS.map((tt,k)=>x(tt)+','+y(cv[k].ms/198)).join(' ')}"/>`;
+  g+=`<line x1="${x(t)}" y1="${T}" x2="${x(t)}" y2="${y(0)}" stroke="${ink}" stroke-dasharray="4 3"/><text x="${W-Rr}" y="${T+10}" text-anchor="end" font-size="11.5" fill="${rd}">잘못 묶은 쌍 (432쌍 중)</text><text x="${W-Rr}" y="${T+26}" text-anchor="end" font-size="11.5" fill="${css('--blue')}">놓친 쌍 (198쌍 중)</text><text x="${L+4}" y="${H-1}" font-size="11" fill="${mu}">선 →</text>`;
+  c.innerHTML=g+'</svg>';
+  const both0=cv.some(e=>e.w===0&&e.ms===0);
+  let m=`선 ${f2(t)}: 다른 사람끼리 잘못 묶은 쌍 ${E.w}개(${pc(E.w/432)}), 같은 사람인데 놓친 쌍 ${E.ms}개(${pc(E.ms/198)}). `;
+  if(M2==='alb')m+=`앨범 ${Object.keys(cnt).length}개, 가장 큰 앨범은 ${Math.max(...Object.values(cnt))}장입니다. `+(E.w>PE.w?`쌍마다 판정만 하면 잘못 묶은 쌍은 ${PE.w}개인데, 이어 붙여 앨범을 만들면서 ${E.w}개로 늘었습니다. 짧은 걸음이 이어진 탓입니다. `:'');
+  else{let nt=0;const N=P2.length,ok=(i,j)=>dist(P2[i],P2[j])<=t+1e-9;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(i!==j&&ok(i,j))for(let k=i+1;k<N;k++)if(k!==j&&ok(j,k)&&!ok(i,k))nt++;
+    m+=nt?`쌍마다 판정만 하면 앨범이 생기지 않습니다. A와 B가 같고 B와 C가 같은데 A와 C는 다른 세 장이 ${nt}묶음 있어서, 이 판정만으로는 사진을 남김없이 겹치지 않게 나눌 수 없습니다. `:'지금 선에서는 A와 B가 같고 B와 C가 같은데 A와 C가 다른 세 장이 없어서, 쌍마다 판정한 것이 그대로 무리를 이룹니다. '}
+  m+=both0?'':'선을 어디로 옮겨도 두 오류가 함께 0이 되는 자리는 없습니다. 세 사람의 사진이 깨끗이 갈라져 있지 않기 때문입니다.';
+  $('st2').textContent=m}
+$('r2').addEventListener('input',draw2);document.querySelectorAll('#md2 button').forEach(b=>b.addEventListener('click',()=>{M2=b.dataset.m;draw2()}));
+
+/* 실험 3 */
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2)),pdf=(x,m,sd)=>Math.exp(-0.5*((x-m)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+const G3=[{n:'가',ms:0.78,ss:0.07,md:0.38,sd:0.09},{n:'나',ms:0.66,ss:0.10,md:0.50,sd:0.10}];
+let M3='one';
+const fmr=(g,t)=>1-Phi((t-g.md)/g.sd),fnmr=(g,t)=>Phi((t-g.ms)/g.ss);
+function draw3(){const t=+$('t3').value;$('t3o').textContent=f2(t);document.querySelectorAll('#md3 button').forEach(b=>b.classList.toggle('on',b.dataset.m===M3));
+  const th=G3.map(g=>M3==='one'?t:g.md+2.3263*g.sd);
+  const el=$('c3'),[W,H]=size(el),L=14,Rr=14,ph=(H-30)/2,ink=css('--ink'),mu=css('--mute'),gr=css('--grn'),rd=css('--red'),bl=css('--blue');
+  const x=v=>L+v*(W-L-Rr);let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  G3.forEach((g,k)=>{const top=k*ph+6,base=top+ph-18,mx=Math.max(pdf(g.ms,g.ms,g.ss),pdf(g.md,g.md,g.sd)),y=v=>base-v/mx*(ph-40),tt=th[k];
+    const pts=(m,sd,a,b)=>{let p='';for(let v=a;v<=b+1e-9;v+=0.005)p+=`${x(v)},${y(pdf(v,m,sd))} `;return p};
+    s+=`<polygon points="${x(tt)},${base} ${pts(g.md,g.sd,tt,1)}${x(1)},${base}" fill="${rd}" fill-opacity=".35"/>`;
+    s+=`<polygon points="${x(0)},${base} ${pts(g.ms,g.ss,0,tt)}${x(tt)},${base}" fill="${bl}" fill-opacity=".35"/>`;
+    s+=`<polyline points="${pts(g.md,g.sd,0,1)}" fill="none" stroke="${mu}" stroke-width="2"/><polyline points="${pts(g.ms,g.ss,0,1)}" fill="none" stroke="${gr}" stroke-width="2.2"/>`;
+    s+=`<line x1="${x(0)}" y1="${base}" x2="${x(1)}" y2="${base}" stroke="${mu}"/>`;[0,0.5,1].forEach(v=>s+=`<text x="${x(v)}" y="${base+14}" text-anchor="middle" font-size="11" fill="${mu}">${v}</text>`);
+    s+=`<line x1="${x(tt)}" y1="${top+4}" x2="${x(tt)}" y2="${base}" stroke="${ink}" stroke-width="2"/><text x="${x(0)}" y="${top+14}" font-size="13" font-weight="700" fill="${ink}">집단 ${g.n}</text><text x="${Math.min(x(tt)+4,W-60)}" y="${top+14}" font-size="11.5" fill="${ink}">선 ${f2(tt)}</text>`});
+  s+=`<text x="${W-Rr}" y="${H-2}" text-anchor="end" font-size="11" fill="${mu}">빨강: 잘못 같다고 판정 · 파랑: 놓침</text>`;el.innerHTML=s+'</svg>';
+  let tb='<tr><th>집단</th><th>선</th><th>잘못 같다고 판정<br>(다른 사람 쌍 중)</th><th>놓침<br>(같은 사람 쌍 중)</th></tr>';
+  const V=G3.map((g,k)=>({f:fmr(g,th[k]),n:fnmr(g,th[k])}));
+  G3.forEach((g,k)=>tb+=`<tr><td>${g.n}</td><td>${f2(th[k])}</td><td>${pc(V[k].f)}</td><td>${pc(V[k].n)}</td></tr>`);$('tb3').innerHTML=tb;
+  let m;if(M3==='one'){const ratio=V[1].f/Math.max(V[0].f,1e-4);
+    m=`두 집단에 같은 선 ${jo(f2(t),'을','를')} 그었습니다. 다른 사람을 같다고 잘못 판정하는 비율이 집단 가는 ${pc(V[0].f)}, 집단 나는 ${pc(V[1].f)}`+(ratio>=2?`로 ${ratio>=100?'100배가 넘게':Math.round(ratio)+'배'} 차이 납니다`:'입니다')+`. 집단 나에서는 두 분포가 많이 겹쳐 있어서, 선을 어디에 두어도 한쪽 오류를 줄이면 다른 쪽이 늡니다. 규칙은 하나인데 결과는 사람에 따라 다릅니다.`}
+  else m=`다른 사람을 같다고 잘못 판정하는 비율을 두 집단 모두 1%로 맞추려면 선을 가 ${f2(th[0])}, 나 ${f2(th[1])}에 따로 그어야 합니다. 그러자 놓치는 비율이 가 ${pc(V[0].n)}, 나 ${pc(V[1].n)}로 벌어졌습니다. 한 가지를 같게 맞추면 다른 것이 어긋납니다. 이 어긋남이 13장의 주제입니다.`;
+  $('st3').textContent=m}
+$('t3').addEventListener('input',()=>{M3='one';draw3()});document.querySelectorAll('#md3 button').forEach(b=>b.addEventListener('click',()=>{M3=b.dataset.m;draw3()}));
+
+/* 실험 4 */
+let sel4=[],chain4=-1,dir4=false,tm4=null;
+const W4=()=>{const s=+$('s4').value,a=[];for(let w=10;w<=20+1e-9;w+=s)a.push(+w.toFixed(2));return a};
+const g4=v=>String(v);
+function reset4(){clearInterval(tm4);tm4=null;chain4=-1;dir4=false;sel4=[]}
+function draw4(){const d=+$('d4').value,sp=+$('s4').value;$('d4o').textContent=d+'그램';$('s4o').textContent=sp+'그램';
+  const A=W4(),n=A.length,el=$('c4'),[W,H]=size(el),ink=css('--ink'),mu=css('--mute'),gr=css('--grn'),rd=css('--red'),nv=css('--navy');
+  const L=18,Rr=18,bw=Math.min(40,(W-L-Rr)/n-4),cx=i=>L+(i+0.5)*(W-L-Rr)/n,by=H*0.36;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  A.forEach((w,i)=>{const h=18+(w-10)*2.6,on=sel4.includes(i);s+=`<g data-i="${i}" class="cell"><rect x="${cx(i)-bw/2}" y="${by-h}" width="${bw}" height="${h}" rx="4" fill="${on?css('--gold'):css('--pa')}" stroke="${ink}" stroke-width="${on?2.4:1.2}"/><text x="${cx(i)}" y="${by+15}" text-anchor="middle" font-size="${n>15?10:12}" fill="${ink}">${g4(w)}</text><rect x="${cx(i)-bw/2-2}" y="${by-h-4}" width="${bw+4}" height="${h+26}" fill="transparent"/></g>`});
+  s+=`<text x="${W-Rr}" y="${by+30}" text-anchor="end" font-size="11" fill="${mu}">그램</text>`;
+  const arc=(i,j,lvl,col,lab)=>{const x1=cx(i),x2=cx(j),yy=by+38+lvl;return`<path d="M${x1},${by+20} Q${(x1+x2)/2},${yy+18} ${x2},${by+20}" fill="none" stroke="${col}" stroke-width="2"/><text x="${(x1+x2)/2}" y="${yy+14}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${lab}</text>`};
+  for(let i=0;i<chain4&&i<n-1;i++){const eq=A[i+1]-A[i]<d-1e-9;s+=arc(i,i+1,0,eq?gr:rd,eq?'=':'<')}
+  if(dir4){const eq=A[n-1]-A[0]<d-1e-9;s+=arc(0,n-1,52,eq?gr:rd,`${g4(A[0])} ${eq?'=':'<'} ${g4(A[n-1])}`)}
+  if(sel4.length===2&&!dir4&&chain4<0){const [i,j]=sel4[0]<sel4[1]?sel4:[sel4[1],sel4[0]],eq=A[j]-A[i]<d-1e-9;s+=arc(i,j,30,eq?gr:rd,eq?'구별 못 함: =':'구별함: <')}
+  el.innerHTML=s+'</svg>';
+  let m='';
+  if(chain4>=n-1||dir4){const nb=A.slice(1).every((w,i)=>w-A[i]<d-1e-9),fd=A.findIndex(w=>w-A[0]>=d-1e-9);
+    if(!nb)m=`간격 ${sp}그램이 구별 한계 ${d}그램 이상이라 이웃끼리도 구별됩니다. 이어 붙일 ‘같다’가 없으니 모순도 생기지 않습니다. 간격을 한계보다 좁혀 보세요.`;
+    else if(fd<0)m=`구별 한계 ${d}그램이 10그램과 20그램의 차이보다 커서 손은 어느 두 추도 구별하지 못합니다. 이때의 ‘같다’는 모두 같다는 것이라 추이성이 지켜집니다. 한계를 좁혀 보세요.`;
+    else m=(chain4>=n-1?`이웃끼리는 모두 ‘구별 못 함’, 곧 같다입니다. 추이성을 믿고 이어 붙이면 10그램 = ${g4(A[n-1])}그램이 됩니다. `:'')+(dir4?`그런데 처음과 끝을 바로 견주면 손은 10 < ${jo(g4(A[n-1]),'을','를')} 압니다. `:'끝을 바로 견주어 보세요. ')+`어긋남은 벌써 10그램과 ${g4(A[fd])}그램 사이에서 시작됩니다. 푸앵카레가 적은 ‘A = B, B = C, A < C’입니다. 알아챌 수 없는 차이가 쌓여 알아챌 수 있는 차이가 됩니다.`}
+  else if(sel4.length===2){const [i,j]=sel4,a=Math.min(A[i],A[j]),b=Math.max(A[i],A[j]),df=+(b-a).toFixed(2);m=df<d-1e-9?`${g4(a)}그램과 ${g4(b)}그램: 차이 ${df}그램이 한계 ${d}그램보다 작아 손은 둘을 구별하지 못합니다.`:`${g4(a)}그램과 ${g4(b)}그램: 차이 ${df}그램이 한계 이상이라 손은 ${g4(b)}그램 쪽이 무겁다고 압니다.`}
+  else if(chain4>=0)m='이웃끼리 견주는 중입니다…';
+  else m='추 두 개를 차례로 눌러 견주어 보세요.';
+  $('st4').textContent=m}
+$('c4').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g)return;const i=+g.dataset.i;if(chain4>=0||dir4)reset4();sel4=sel4.length>=2?[i]:sel4.includes(i)?sel4:[...sel4,i];draw4()});
+$('ch4').addEventListener('click',()=>{const n=W4().length;reset4();if(RM){chain4=n-1;draw4();return}chain4=0;draw4();tm4=setInterval(()=>{chain4++;draw4();if(chain4>=n-1){clearInterval(tm4);tm4=null}},Math.max(90,1800/n))});
+$('dir4').addEventListener('click',()=>{if(tm4){clearInterval(tm4);tm4=null;chain4=W4().length-1}dir4=true;sel4=[];draw4()});
+['d4','s4'].forEach(id=>$(id).addEventListener('input',()=>{reset4();draw4()}));
+
+const ro=new ResizeObserver(()=>{draw1();draw2();draw3();draw4()});['c1','c2','c2b','c3','c4'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>{draw1();draw2();draw3();draw4()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+setPre1('three');draw2();draw3();draw4();
+}
+</script>
+</body>
+</html>

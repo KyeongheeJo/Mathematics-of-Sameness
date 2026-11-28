@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 것의 수학 · 직접 해 보는 실험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--panel:#f6f7f9}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--panel:#1a1e23}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px)}
+.kicker{color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.04em;margin:0 0 6px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:0 0 12px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 32px}
+ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+li a{display:block;height:100%;padding:18px 18px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--rule);color:inherit;text-decoration:none;transition:border-color .15s}
+li a:hover{border-color:var(--blue)}
+li a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ch{font-size:13px;font-weight:700;color:var(--red)}
+h2{font-size:19px;margin:2px 0 6px;color:var(--navy)}
+li p{margin:0;font-size:14.5px;color:var(--mute)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">같은 것의 수학 · 직접 해 보는 실험</p>
+<h1>무엇을 같다고 볼 것인가</h1>
+<p class="lede">책에서 그림으로만 본 내용을 브라우저에서 직접 움직여 볼 수 있게 만든 페이지들입니다. 설치할 것은 없고, 휴대전화에서도 열립니다. 모든 계산은 여러분의 브라우저 안에서 이루어집니다.</p>
+<ol>
+<li><a href="ch01-congruence.html"><span class="ch">1장</span><h2>두 개의 같음: 합동과 닮음</h2><p>유클리드가 ‘같다’고 부른 평행사변형을 밀어 보고, 허락하는 움직임의 목록을 바꿔 가며 무엇이 같아지는지 보고, 그림자로 피라미드를 재고, 에우독소스의 배수 시험을 해 봅니다.</p></a></li>
+<li><a href="ch02-equals.html"><span class="ch">2장</span><h2>등호라는 기호</h2><p>말로 풀던 방정식을 쌍둥이 선과 기호로 다시 적고, 샛별과 개밥바라기를 금성의 궤도로 확인하고, 라이프니츠의 바꿔 넣기 시험을 여러 문장에 해 봅니다.</p></a></li>
+<li><a href="ch03-quotient.html"><span class="ch">3장</span><h2>다른 것을 하나로 묶는 장치</h2><p>관계표로 반사성·대칭성·추이성을 검사하고, 수직선을 시계에 감아 무리를 만들고, 같은 분수가 한 직선에 늘어서는 것과 자연수·짝수의 짝짓기를 봅니다.</p></a></li>
+<li><a href="ch04-dissection.html"><span class="ch">4장</span><h2>부분은 전체보다 항상 작은가</h2><p>평행사변형과 삼각형을 잘라 직사각형으로 옮기고, 경첩으로 이은 네 조각을 삼각형에서 정사각형으로 접고, 피타고라스의 등식이 싣고 있던 세 가지 같음을 갈라 봅니다.</p></a></li>
+<li><a href="ch05-dehn.html"><span class="ch">5장</span><h2>차원을 하나 올리면: 덴 불변량과 잴 수 없는 조각</h2><p>모서리의 길이와 이면각으로 덴의 이름표를 만들어 정사면체와 정육면체를 가르고, 잘라도 이름표의 합이 그대로인지 장부로 확인하고, 네 조각을 옮기기만 해서 나무를 둘로 만듭니다.</p></a></li>
+<li><a href="ch06-symmetry.html"><span class="ch">6장</span><h2>대칭이 정하는 같음</h2><p>정삼각형의 여섯 움직임을 잇달아 하며 곱셈표를 채우고, 도형마다 대칭의 목록을 세고, 합동에서 위상까지 다섯 층의 사다리를 올라 봅니다.</p></a></li>
+<li><a href="ch07-isomorphism.html"><span class="ch">7장</span><h2>이름을 지워도 남는 것: 동형</h2><p>두 세계의 표를 포개어 짝짓기가 연산을 따라가는지 검사하고, 시계판과 원탁에서 이름을 지우고, 로그로 곱셈을 덧셈으로 옮기고, 언어 모델이 확률 대신 로그를 더하는 까닭을 봅니다.</p></a></li>
+<li><a href="ch08-invariants.html"><span class="ch">8장</span><h2>이름표로 구별하기: 불변량과 표준형</h2><p>14와 15를 바꾼 15 퍼즐을 이름표 하나로 끝내고, 꼭짓점·변·면을 세어 다면체와 도넛을 가르고, 분수에 붙인 값의 자격을 따지고, 이웃에게 묻는 검사가 속는 두 그림을 봅니다.</p></a></li>
+<li><a href="ch09-undecidable.html"><span class="ch">9장</span><h2>같은지 알 수 없다는 정리</h2><p>관계식으로 문자열을 바꿔 가는 탐색이 어디서 침묵하는지 보고, 같은 일을 하는지 아무도 모르는 두 프로그램을 돌리고, 한쪽으로 기울인 검사기와 불가능이 옮겨 심어진 길을 따라갑니다.</p></a></li>
+<li><a href="ch10-counting.html"><span class="ch">10장</span><h2>세고, 감추고, 같게 만들기</h2><p>공과 상자의 이름을 지우며 무리를 세고, 목걸이를 번사이드의 셈법으로 세고, 답을 흐려 한 사람을 가리고, 보손과 페르미온의 셈을 견줍니다.</p></a></li>
+<li><a href="ch11-similarity.html"><span class="ch">11장</span><h2>기계가 배우는 유사도</h2><p>가까운 사진끼리 이어 붙여 먼 사진이 한 앨범에 들어오는 자리를 보고, 임계값 하나로 무리를 바꾸고, 같은 선이 두 집단에 다른 결과를 내는 모습과 푸앵카레의 추를 견줍니다.</p></a></li>
+<li><a href="ch12-identity.html"><span class="ch">12장</span><h2>동일인이라는 판정</h2><p>얼굴 검색의 후보 목록이 왜 판정이 아닌지 보고, ‘백만 분의 일’이 무엇의 확률인지 셈하고, 가상의 기록을 점수와 선 두 개로 잇고, 이름을 지운 자료에서 세 항목으로 사람이 좁혀지는 것을 봅니다.</p></a></li>
+<li><a href="ch13-fairness.html"><span class="ch">13장</span><h2>비슷한 사람은 비슷하게 대우하라</h2><p>비슷함을 재는 자를 바꾸면 누가 부당하게 대우받았는지가 바뀌는 것을 보고, 비율만 맞춘 채용의 고리를 돌리고, 점수의 뜻과 억울한 오류 가운데 무엇을 같게 할지 골라 봅니다.</p></a></li>
+<li><a href="ch14-politics.html"><span class="ch">14장</span><h2>같음의 정치학</h2><p>무시하기로 정한 차이가 구두 소리로 새어 드는 자리를 보고, 무엇을 재려는지에 따라 무엇을 무시할지가 갈리는 것을 보고, 책에 나온 같음들의 지도에서 각 장으로 건너갑니다.</p></a></li>
+</ol>
+<footer>조경희 · 국립목포해양대학교. 실험에 쓰인 데이터는 개념을 보여 주기 위해 만든 예시 데이터입니다.</footer>
+</main>
+</body>
+</html>

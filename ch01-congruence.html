@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 개의 같음: 합동과 닮음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 강의실 실험대. 차분하고 정확하게, 숫자는 책과 같게.
+   IDEA: 같음은 대상에서 발견되는 것이 아니라 무엇을 무시할지 정하는 데서 결정된다. 허락이 늘면 같아지는 것이 늘고 성질은 준다.
+   COLOUR: 같음 초록, 다름 빨강 #B33A3A, 짙은 파랑 #1F4E79, 금색 강조. Noto Sans KR. 820px 아래에서 세로로. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--grn:#3E8E5E;--gold:#C8961E;--panel:#f6f7f9;--pa:#bcd6ee;--pb:#f0d79a;--hi:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}}
+:root[data-theme=dark]{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2.sec{font-size:clamp(20px,2.4vw,26px);margin:36px 0 6px;color:var(--navy)}
+.lede{color:var(--mute);max-width:76ch;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:14px}
+.card h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.card p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.main{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.rg{display:block;font-weight:500;font-size:15px;margin-top:8px}
+label.rg output{float:right;color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.fig{position:relative;height:420px;touch-action:none;cursor:grab}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .hint{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mute);pointer-events:none}
+.sq{position:relative;height:380px}.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pres button{min-height:40px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.status{margin-top:12px;padding:12px 14px;border-left:4px solid var(--navy);background:var(--bg);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:start;margin-top:10px}
+.pad button{min-width:52px;padding:0}
+.note{color:var(--mute);font-size:13px;margin-top:22px;max-width:86ch}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:340px}.sq{height:320px}}
+.sq2{position:relative;height:420px}.sq2>svg{position:absolute;inset:0;width:100%;height:100%}
+.pane{position:relative;height:420px;touch-action:none}.pane>svg,.pane>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;height:260px}.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil{position:relative;height:230px}.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center}
+.num b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.num span{font-size:12.5px;color:var(--mute)}
+.cell{cursor:pointer}
+@media(max-width:820px){.sq2{height:340px}}
+.cay{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;width:100%}
+.cay th,.cay td{border:1px solid var(--rule);padding:0;text-align:center;font-size:14px;height:38px;min-width:42px}
+.cay th{background:var(--bg);color:var(--mute);font-weight:600}
+.cay td{cursor:pointer}.cay td.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}.cay td.nc{outline:2px solid var(--red);outline-offset:-3px}
+.mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.mv button{min-height:42px;font-size:14px;padding:0 6px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:var(--mute);background:var(--bg);cursor:pointer}
+.gc svg{width:100%;height:70px;display:block}.gc.same{border-color:var(--grn);color:var(--ink);font-weight:600}
+.lad{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}.lad button{text-align:left;min-height:44px}
+@media(max-width:820px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px;max-height:430px;overflow:auto}
+.cfg{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px;text-align:center;font-size:12px;color:var(--mute)}
+.cfg svg{width:100%;display:block}
+.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.big2{font-size:34px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rel{border-collapse:collapse;margin-top:8px}.rel th,.rel td{width:40px;height:36px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.rel th{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}.rel td{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy)}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.chk div{border:2px solid var(--rule);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chk .ok{border-color:var(--grn);color:var(--grn)}.chk .no{border-color:var(--red);color:var(--red)}
+
+:root{--vio:#7a5ba8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vio:#b49ad9}}:root[data-theme=dark]{--vio:#b49ad9}
+.wts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.grp{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.pane{height:320px}}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;font-size:14px}
+.mt button{min-height:40px;font-size:14px;padding:0 10px}
+.mt .ar{color:var(--mute)}
+.cay td.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}.cay td.bad{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red);font-weight:700}
+.cay td small{display:block;font-size:10.5px;line-height:1;color:var(--mute);font-weight:400}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tw h3{font-size:14px;margin:0;color:var(--navy)}
+.legend{font-size:12.5px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.tw{grid-template-columns:minmax(0,1fr)}}
+.p15{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:0 auto;aspect-ratio:1}
+.p15 button{min-height:0;height:100%;font-size:clamp(18px,4vw,26px);font-weight:700;background:var(--pa);border-color:var(--rule);padding:0}
+.p15 button.e{background:transparent;border-style:dashed;cursor:default}
+.p15 button.hl{background:var(--pb)}
+.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+td.y{color:var(--grn);font-weight:700}td.n{color:var(--red);font-weight:700}
+input.wd{font:inherit;font-size:17px;letter-spacing:.06em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.7;margin-top:8px;word-break:break-all}
+td.q{color:var(--gold);font-weight:700}
+.prog td:first-child{text-align:left;font-size:13.5px}
+.node{cursor:pointer}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border:2px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px 6px;text-align:center;font-size:12.5px;color:var(--mute)}
+.pc svg{width:100%;height:84px;display:block}.pc b{display:block;font-size:13px}
+.pc.same{border-color:var(--grn)}.pc.same b{color:var(--grn)}.pc.diff b{color:var(--red)}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.ck label{display:flex;align-items:center;gap:6px;min-height:40px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--navy)}
+.aug{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<a href="index.html" style="display:inline-block;margin:14px 0 0 max(4vw,16px);font:14px/1 'Noto Sans KR',system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--navy);text-decoration:none;border:1px solid var(--rule)">← 실험 목록</a>
+<main class="band">
+<h1>두 개의 같음: 합동과 닮음</h1>
+<p class="lede">『같은 것의 수학』 1장의 실험대입니다. 유클리드가 ‘같다’고 부른 평행사변형들을 밀어 보고, 허락하는 움직임의 목록을 바꿔 가며 무엇이 같아지고 무엇이 성질로 남는지 봅니다. 탈레스처럼 그림자로 피라미드를 재고, 에우독소스의 배수 시험으로 정수로 적을 수 없는 비를 견주어 봅니다. 끝으로 기계에게 허락 목록을 건넬 때 생기는 일을 봅니다.</p>
+
+<h2 class="sec">실험 1 · 같은 밑변, 같은 평행선 (그림 1.1)</h2>
+<p class="lede">아래 변은 고정하고, 윗변을 위쪽 평행선을 따라 밀어 보세요. 모양은 크게 달라지지만 유클리드는 이들을 모두 ‘같다’고 부릅니다(『원론』 1권 명제 35).</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c1" style="height:190px"></div>
+    <label class="rg" for="t1">윗변을 민 거리 <output id="t1o"></output></label><input id="t1" type="range" min="-8" max="8" step="0.1" value="2.5">
+  </div>
+  <div class="card">
+    <div class="btns"><button id="cut1" class="main">삼각형을 잘라 반대쪽에 붙이기</button></div>
+    <div class="nums" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="num"><b id="n1a">–</b><span>넓이</span></div><div class="num"><b id="n1b">–</b><span>기운 변의 길이</span></div><div class="num"><b id="n1c">–</b><span>밑각</span></div></div>
+    <div class="status" id="st1" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 2 · 허락하는 움직임의 목록 (그림 1.2, 1.4)</h2>
+<p class="lede">기준이 되는 삼각형(왼쪽)과 짝 다섯을 견줍니다. 허락하는 움직임에 표시하면, 그 목록으로 서로 옮겨 갈 수 있는 짝이 ‘같다’가 됩니다. 아래 표는 그 목록 아래에서 어떤 값이 성질로 남는지 보여 줍니다.</p>
+<div class="two">
+  <div class="card"><div class="pairs" id="pp2"></div></div>
+  <div class="card">
+    <div class="ck" id="ck2">
+      <label><input type="checkbox" checked disabled> 옮기기·돌리기</label>
+      <label><input type="checkbox" id="kF" checked> 뒤집기</label>
+      <label><input type="checkbox" id="kS"> 확대·축소</label>
+      <label><input type="checkbox" id="kC"> 잘라서 다시 붙이기</label>
+    </div>
+    <div class="pres" id="pr2"><button data-p="cong">합동</button><button data-p="sim">닮음</button><button data-p="area">넓이가 같음 (유클리드의 ‘같다’)</button></div>
+    <table class="tbl" id="tb2"></table>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 3 · 그림자로 피라미드 재기</h2>
+<p class="lede">해의 높이를 바꾸어 보세요. 막대기와 그 그림자가 이루는 삼각형, 피라미드와 그 그림자가 이루는 삼각형은 언제나 닮았습니다. 막대기 그림자가 막대기와 같은 길이가 되는 순간이 탈레스가 기다린 순간입니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c3" style="height:280px"></div></div>
+  <div class="card">
+    <label class="rg" for="a3">해의 높이 (각도) <output id="a3o"></output></label><input id="a3" type="range" min="20" max="65" step="0.5" value="38">
+    <div class="pres"><button id="th3">막대기 그림자 = 막대기 (45도)</button></div>
+    <div class="status" id="st3" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 4 · 에우독소스의 배수 시험 (그림 1.3)</h2>
+<p class="lede">두 비 ‘첫째 대 둘째’와 ‘셋째 대 넷째’를 견줍니다. 첫째와 셋째에 같은 수를 곱하고, 둘째와 넷째에 같은 수를 곱한 뒤, 두 쪽의 크고 작음이 나란히 가는지 봅니다. 어떤 배수로 시험해도 늘 나란하면 두 비는 같습니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c4" style="height:230px"></div></div>
+  <div class="card">
+    <div class="pres" id="pr4"><button data-p="int">3 : 4 와 6 : 8</button><button data-p="int2">3 : 4 와 5 : 7</button><button data-p="sq">대각선 : 변 (정사각형 둘)</button><button data-p="sq7">대각선 : 변 과 7 : 5</button></div>
+    <label class="rg" for="m4">첫째와 셋째에 곱할 수 <output id="m4o"></output></label><input id="m4" type="range" min="1" max="40" step="1" value="7">
+    <label class="rg" for="k4">둘째와 넷째에 곱할 수 <output id="k4o"></output></label><input id="k4" type="range" min="1" max="40" step="1" value="10">
+    <div class="btns"><button id="all4" class="main">1부터 50까지 모든 배수로 시험</button></div>
+    <div class="status" id="st4" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 5 · 고양이를 뒤집어도 고양이인가 (기계의 눈으로)</h2>
+<p class="lede">사진 인식 기계를 가르칠 때 사진을 옮기고 뒤집고 돌려 ‘같은 것’으로 함께 보여 줍니다. 허락할 움직임을 고르면, 그 움직임을 했을 때 무엇이 무엇과 같아지는지 보입니다.</p>
+<div class="two">
+  <div class="card"><div class="aug" id="ag5"></div></div>
+  <div class="card">
+    <div class="ck" id="ck5">
+      <label><input type="checkbox" id="aT" checked> 조금 옮기고 키우기</label>
+      <label><input type="checkbox" id="aF" checked> 좌우 뒤집기</label>
+      <label><input type="checkbox" id="aR"> 180도 돌리기</label>
+    </div>
+    <div class="status" id="st5" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="note">실험 1의 평행사변형은 밑변 4, 높이 2입니다. 윗변을 민 거리가 밑변보다 길면 삼각형 하나를 잘라 붙이는 것으로는 직사각형이 되지 않고 여러 번 잘라야 합니다(4장 실험 1).<br>
+실험 2의 ‘잘라서 다시 붙이기’는 다각형을 유한 개의 조각으로 잘라 옮기고 돌려 다시 붙이는 것입니다. 넓이가 같은 두 다각형은 언제나 이렇게 서로가 될 수 있습니다(보여이–게르빈 정리, 4장).<br>
+실험 3의 피라미드는 밑변 230미터, 높이 147미터로 둔 계산 예입니다. 그림자의 길이는 피라미드 한가운데에서부터 잽니다(밑변의 절반 115미터 + 밑변 바깥으로 나온 그림자). 막대기는 1미터입니다.<br>
+실험 4의 대각선 대 변은 오늘의 기호로 √2 대 1입니다. 정사각형 둘의 변은 1과 2.5로 두었습니다.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function size(el){const r=el.getBoundingClientRect();return[Math.max(240,r.width),Math.max(160,r.height)]}
+const mn=v=>String(v).replace('-','−');
+const BAT='1101001110',RO='1001001000';const jo=(n,a,b)=>{const d=String(n).replace(/\D/g,'').slice(-1);return mn(n)+((a==='으로'?RO:BAT)[d]==='1'?a:b)};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 실험 1 */
+let u1=0,anim1=null;
+function draw1(){const t=+$('t1').value;$('t1o').textContent=mn(t.toFixed(1));
+  const el=$('c1'),[W,H]=size(el),ink=css('--ink'),mu=css('--mute'),nv=css('--navy'),gd=css('--gold');
+  const x0=-9,x1=13,sc=Math.min((W-20)/(x1-x0),(H-50)/2.4),X=x=>10+(x-x0)*sc,Y=y=>H/2+(1-y)*sc;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="${mu}" stroke-dasharray="5 4"/><line x1="0" y1="${Y(2)}" x2="${W}" y2="${Y(2)}" stroke="${mu}" stroke-dasharray="5 4"/>`;
+  const poly=(p,f,op,st)=>`<polygon points="${p.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="${f}" fill-opacity="${op}" stroke="${st||ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  s+=poly([[0,0],[4,0],[4,2],[0,2]],'none',0,mu).replace('stroke-width="1.6"','stroke-width="1.2" stroke-dasharray="3 3"');
+  const canCut=Math.abs(t)<=4&&Math.abs(t)>0.05;
+  if(u1>0&&canCut){let body,tri;if(t>0){body=[[t,0],[4,0],[t+4,2],[t,2]];tri=[[0,0],[t,0],[t,2]]}else{body=[[0,0],[4,0],[t+4,2],[0,2]];tri=[[t,2],[0,2],[0,0]]}
+    s+=poly(body,css('--pa'),.7)+poly(tri.map(([x,y])=>[x+4*u1,y]),gd,.75)}
+  else s+=poly([[0,0],[4,0],[t+4,2],[t,2]],css('--pa'),.7);
+  s+=`<text x="${X(2)}" y="${Y(0)+18}" text-anchor="middle" font-size="12" fill="${mu}">밑변 4</text><text x="${W-6}" y="${Y(2)-6}" text-anchor="end" font-size="11" fill="${mu}">평행선</text>`;
+  el.innerHTML=s+'</svg>';
+  const L=Math.hypot(t,2),ang=Math.atan2(2,t)*180/Math.PI;$('n1a').textContent='8';$('n1b').textContent=L.toFixed(2);$('n1c').textContent=ang.toFixed(1)+'°';
+  let m=`윗변을 ${Math.abs(t).toFixed(1)}만큼 밀었습니다. 기운 변의 길이는 ${L.toFixed(2)}, 밑각은 ${ang.toFixed(1)}도로 바뀌었지만 넓이는 밑변 4 × 높이 2 = 8 그대로입니다. 포개어지지는 않는데 유클리드는 이들을 ‘같다’고 부릅니다. 그의 ‘같다’는 대개 넓이가 같다는 뜻이었습니다. `;
+  m+=Math.abs(t)<=0.05?'지금은 직사각형 자체입니다.':canCut?(u1>=1?'한쪽 끝의 삼각형을 잘라 반대쪽에 붙였더니 점선의 직사각형과 포개어졌습니다. 잘라 붙이는 것만으로 하나가 다른 하나가 됩니다.':'‘잘라 반대쪽에 붙이기’를 눌러 보세요.'):'민 거리가 밑변 4보다 길어서 삼각형 하나를 잘라 붙이는 것으로는 직사각형이 되지 않습니다. 여러 번 잘라야 하는데, 그 이야기가 4장입니다.';
+  $('st1').textContent=m;$('cut1').disabled=!canCut}
+$('t1').addEventListener('input',()=>{u1=0;cancelAnimationFrame(anim1);draw1()});
+$('cut1').addEventListener('click',()=>{cancelAnimationFrame(anim1);if(RM){u1=1;draw1();return}const t0=performance.now();const f=now=>{u1=Math.min(1,(now-t0)/900);u1=u1<.5?2*u1*u1:1-2*(1-u1)**2;draw1();if(now-t0<900)anim1=requestAnimationFrame(f);else{u1=1;draw1()}};anim1=requestAnimationFrame(f)});
+
+/* 실험 2 */
+const T0=[[0,0],[3,0],[1,2]];
+const rot=(p,a,s=1,dx=0,dy=0)=>p.map(([x,y])=>[s*(x*Math.cos(a)-y*Math.sin(a))+dx,s*(x*Math.sin(a)+y*Math.cos(a))+dy]);
+const PAIRS2=[
+ {n:'옮기고 돌린 것',p:rot(T0,0.6),need:k=>true},
+ {n:'뒤집은 것',p:T0.map(([x,y])=>[-x,y]),need:k=>k.F||k.C},
+ {n:'두 배로 키운 것',p:rot(T0,-0.35,2),need:k=>k.S},
+ {n:'넓이만 같은 삼각형',p:[[0,0],[4,0],[3,1.5]],need:k=>k.C||false},
+ {n:'넓이만 같은 직사각형',p:[[0,0],[2,0],[2,1.5],[0,1.5]],need:k=>k.C}];
+const PROPS=[['변의 길이',k=>!k.S&&!k.C],['각의 크기',k=>!k.C],['변의 비',k=>!k.C],['넓이',k=>!k.S],['꼭짓점의 수',k=>!k.C],['돌아가는 방향 (시계·반시계)',k=>!k.F&&!k.C]];
+const K2=()=>({F:$('kF').checked,S:$('kS').checked,C:$('kC').checked});
+function fit(p,x0,w,h,pad,scale){const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;return p.map(([x,y])=>[x0+w/2+(x-cx)*scale,h/2-(y-cy)*scale])}
+function draw2(){const k=K2(),ink=css('--ink');
+  $('pp2').innerHTML=PAIRS2.map(P=>{const same=P.need(k),W=150,H=84,sc=13;
+    const a=fit(T0,0,W/2,H,6,sc),b=fit(P.p,W/2,W/2,H,6,sc);
+    return`<div class="pc ${same?'same':'diff'}"><svg viewBox="0 0 ${W} ${H}"><polygon points="${a.map(v=>v.join(',')).join(' ')}" fill="${css('--pa')}" stroke="${ink}" stroke-width="1.3"/><polygon points="${b.map(v=>v.join(',')).join(' ')}" fill="${css('--pb')}" stroke="${ink}" stroke-width="1.3"/></svg>${P.n}<b>${same?'같다':'다르다'}</b></div>`}).join('');
+  $('tb2').innerHTML='<tr><th>값</th><th>이 목록 아래에서</th></tr>'+PROPS.map(([n,f])=>`<tr><td style="text-align:left">${n}</td><td class="${f(k)?'y':'n'}">${f(k)?'성질로 남음':'성질이 아님'}</td></tr>`).join('');
+  const preset=!k.S&&!k.C&&k.F?'cong':k.S&&!k.C&&k.F?'sim':!k.S&&k.C&&k.F?'area':'';document.querySelectorAll('#pr2 button').forEach(b=>b.classList.toggle('on',b.dataset.p===preset));
+  const ns=PAIRS2.filter(P=>P.need(k)).length,np=PROPS.filter(([,f])=>f(k)).length;
+  let m=`지금의 목록에서는 짝 다섯 가운데 ${ns}개가 같고, 성질로 남는 값은 여섯 가운데 ${np}개입니다. `;
+  if(preset==='cong')m+='합동: 크기까지 그대로 포개어지는 것만 같습니다. 길이가 어엿한 성질입니다.';
+  else if(preset==='sim')m+='닮음: 확대·축소를 한 줄 더 허락했더니 두 배로 키운 삼각형이 같아졌습니다. 대신 길이와 넓이는 성질의 자리에서 내려오고, 각과 변의 비가 남았습니다. 크기를 버리면 모양이 남습니다.';
+  else if(preset==='area')m+='잘라서 다시 붙이기를 허락하면 모양이 아무리 달라도 넓이만 같으면 같습니다. 성질로 남는 것은 넓이 하나뿐입니다. 유클리드가 도형에 대해 ‘같다’고 할 때 대개 이 뜻이었습니다.';
+  else if(k.S&&k.C)m+='확대·축소와 잘라 붙이기를 함께 허락하면 모든 짝이 같아지고 성질로 남는 것이 하나도 없습니다. 너무 많이 허락하면 아무것도 구별하지 못합니다.';
+  else if(!k.F)m+='뒤집기를 빼면 거울에 비친 삼각형은 다른 것이 되고, 돌아가는 방향이 성질로 올라옵니다.';
+  m+=' 허락이 늘면 같아지는 것이 늘고, 성질로 남는 것은 줍니다.';
+  $('st2').textContent=m}
+['kF','kS','kC'].forEach(i=>$(i).addEventListener('change',draw2));
+document.querySelectorAll('#pr2 button').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;$('kF').checked=true;$('kS').checked=p==='sim';$('kC').checked=p==='area';draw2()}));
+
+/* 실험 3 */
+const PH=147,PB=230;
+function draw3(){const th=+$('a3').value,tn=Math.tan(th*Math.PI/180);$('a3o').textContent=th+'도';
+  const el=$('c3'),[W,H]=size(el),ink=css('--ink'),mu=css('--mute'),nv=css('--navy'),gd=css('--gold'),rd=css('--red');
+  const xmin=-130,xmax=560,sc=(W-20)/(xmax-xmin),X=x=>10+(x-xmin)*sc,gy=H-40,Y=y=>gy-y*sc,D=PH/tn,s1=1/tn;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="${mu}"/>`;
+  s+=`<rect x="${X(Math.max(PB/2,0))}" y="${gy-3}" width="${Math.max(0,X(D)-X(PB/2))}" height="6" fill="${ink}" fill-opacity=".55"/>`;
+  s+=`<polygon points="${X(-PB/2)},${gy} ${X(PB/2)},${gy} ${X(0)},${Y(PH)}" fill="${gd}" fill-opacity=".6" stroke="${ink}"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(PH)}" x2="${X(0)}" y2="${gy}" stroke="${nv}" stroke-dasharray="4 3"/><line x1="${X(0)}" y1="${gy+14}" x2="${X(D)}" y2="${gy+14}" stroke="${nv}"/><text x="${(X(0)+X(D))/2}" y="${gy+28}" text-anchor="middle" font-size="11.5" fill="${nv}">한가운데부터 그림자 끝까지 ${D.toFixed(0)} m</text>`;
+  const ext=60;s+=`<line x1="${X(D)}" y1="${gy}" x2="${X(0)}" y2="${Y(PH)}" stroke="${gd}" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(PH)}" x2="${X(0)-ext*sc}" y2="${Y(PH)-ext*sc*tn}" stroke="${gd}" stroke-width="1.6" stroke-dasharray="2 4"/>`;
+  const ar=26;s+=`<path d="M${X(D)-ar},${gy} A${ar},${ar} 0 0 1 ${X(D)-ar*Math.cos(th*Math.PI/180)},${gy-ar*Math.sin(th*Math.PI/180)}" fill="none" stroke="${rd}" stroke-width="2"/>`;
+  // 막대기 (확대)
+  const bx=W-150,by=14,bw=140,bh=110,k=Math.min(70,bh-30),s1px=Math.min(s1*k,bw-30);
+  s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(--bg)" stroke="${mu}"/><text x="${bx+8}" y="${by+16}" font-size="11" fill="${mu}">막대기 1 m (확대)</text>`;
+  const sx=bx+14,sy=by+bh-14;s+=`<line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy-k}" stroke="${ink}" stroke-width="3"/><line x1="${sx}" y1="${sy}" x2="${sx+s1*k}" y2="${sy}" stroke="${ink}" stroke-opacity=".55" stroke-width="5"/><line x1="${sx}" y1="${sy-k}" x2="${sx+s1*k}" y2="${sy}" stroke="${gd}" stroke-width="1.6"/><path d="M${sx+s1*k-16},${sy} A16,16 0 0 1 ${sx+s1*k-16*Math.cos(th*Math.PI/180)},${sy-16*Math.sin(th*Math.PI/180)}" fill="none" stroke="${rd}" stroke-width="2"/><text x="${sx+4}" y="${sy-4}" font-size="10.5" fill="${ink}" dx="4" dy="-2">${s1.toFixed(2)} m</text>`;
+  el.innerHTML=s+'</svg>';
+  const outside=D-PB/2;let m=`해의 높이 ${th}도: 막대기 1 m의 그림자는 ${s1.toFixed(2)} m입니다. `;
+  if(outside<=0)m+=`피라미드의 그림자는 밑면 안에 숨어 밖으로 나오지 않습니다. 재려면 해가 더 낮아야 합니다.`;
+  else m+=`피라미드의 그림자는 밑변 바깥으로 ${outside.toFixed(0)} m 나왔으니, 밑변의 절반 115 m를 더해 한가운데부터 ${D.toFixed(0)} m입니다. 두 삼각형이 닮았으니 높이 : 그림자의 비가 같고, 피라미드의 높이는 ${D.toFixed(0)} ÷ ${s1.toFixed(2)} = ${(D/s1).toFixed(0)} m입니다. `+(Math.abs(th-45)<0.3?'지금은 막대기 그림자가 막대기와 같아서, 나눗셈도 필요 없이 그림자 길이가 곧 높이입니다. 탈레스가 기다린 순간입니다.':'해의 높이를 45도에 맞추면 나눗셈도 필요 없어집니다.')+' 오르지도 않고 줄자를 대지도 않았습니다. 잴 수 없는 것과 잴 수 있는 것을 같은 부류로 묶었더니 값이 건너왔습니다.';
+  $('st3').textContent=m}
+$('a3').addEventListener('input',draw3);$('th3').addEventListener('click',()=>{$('a3').value=45;draw3()});
+
+/* 실험 4 */
+const R2=Math.SQRT2;
+const PR4={int:{q:[3,4,6,8],lab:['3','4','6','8'],eq:true},int2:{q:[3,4,5,7],lab:['3','4','5','7'],eq:false},sq:{q:[R2,1,2.5*R2,2.5],lab:['대각선₁','변₁','대각선₂','변₂'],eq:true,irr:true},sq7:{q:[R2,1,7,5],lab:['대각선','변','7','5'],eq:false,irr:true}};
+let K4='sq',msg4='';
+const cmp=(a,b)=>Math.abs(a-b)<1e-9*Math.max(a,b)?0:a>b?1:-1;const SY={1:'>',0:'=','-1':'<'},WD={1:'크다','0':'같다','-1':'작다'};
+const f3=v=>Number.isInteger(+v.toFixed(6))?String(Math.round(v)):v.toFixed(3);
+function draw4(){const P=PR4[K4],m=+$('m4').value,k=+$('k4').value;$('m4o').textContent=m;$('k4o').textContent=k;document.querySelectorAll('#pr4 button').forEach(b=>b.classList.toggle('on',b.dataset.p===K4));
+  const [a,b,c,d]=P.q,v=[m*a,k*b,m*c,k*d],r1=cmp(v[0],v[1]),r2=cmp(v[2],v[3]);
+  const el=$('c4'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),gd=css('--gold'),ink=css('--ink');
+  const L=12,mx=Math.max(...v),X=x=>L+x/mx*(W-L-64);let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  [[0,'첫째 쪽'],[2,'셋째 쪽']].forEach(([i,t],row)=>{const y=20+row*(H/2);const rr=row?r2:r1;
+    s+=`<text x="${L}" y="${y}" font-size="12" fill="${mu}">${t}: ${m} × ${P.lab[i]} 과 ${k} × ${P.lab[i+1]}</text>`;
+    s+=`<rect x="${L}" y="${y+8}" width="${X(v[i])-L}" height="18" fill="${nv}" fill-opacity=".75"/><text x="${X(v[i])+4}" y="${y+22}" font-size="11.5" fill="${ink}">${f3(v[i])}</text>`;
+    s+=`<rect x="${L}" y="${y+30}" width="${X(v[i+1])-L}" height="18" fill="${gd}" fill-opacity=".8"/><text x="${X(v[i+1])+4}" y="${y+44}" font-size="11.5" fill="${ink}">${f3(v[i+1])}</text>`;
+    s+=`<text x="${W-8}" y="${y}" text-anchor="end" font-size="13" font-weight="700" fill="${ink}">${SY[rr]}</text>`});
+  el.innerHTML=s+'</svg>';
+  const DS={1:'앞이 큼','0':'둘이 같음','-1':'앞이 작음'};let msg=`첫째 쪽: ${m} × ${P.lab[0]} = ${f3(v[0])}, ${k} × ${P.lab[1]} = ${f3(v[1])}, ${DS[r1]}. 셋째 쪽: ${m} × ${P.lab[2]} = ${f3(v[2])}, ${k} × ${P.lab[3]} = ${f3(v[3])}, ${DS[r2]}. `+(r1===r2?'두 판정이 나란히 갔습니다.':'두 판정이 갈렸습니다. 이 배수 하나로 두 비가 다르다는 것이 확정됩니다.');
+  $('st4').textContent=msg+(msg4?' '+msg4:'')}
+['m4','k4'].forEach(i=>$(i).addEventListener('input',()=>{msg4='';draw4()}));
+document.querySelectorAll('#pr4 button').forEach(b=>b.addEventListener('click',()=>{K4=b.dataset.p;msg4='';if(K4==='int'){$('m4').value=3;$('k4').value=2}else if(K4==='sq'){$('m4').value=7;$('k4').value=10}draw4()}));
+$('all4').addEventListener('click',()=>{const [a,b,c,d]=PR4[K4].q;let n=0,bad=null,ties=0;for(let m=1;m<=50;m++)for(let k=1;k<=50;k++){n++;const r1=cmp(m*a,k*b),r2=cmp(m*c,k*d);if(r1===0)ties++;if(r1!==r2&&!bad)bad=[m,k]}
+  if(bad){$('m4').value=bad[0];$('k4').value=bad[1];msg4=`배수 ${n.toLocaleString('ko-KR')}쌍을 시험하다 판정이 갈리는 배수(${jo(bad[0],'과','와')} ${bad[1]})를 찾아 걸어 두었습니다. 두 비는 같지 않습니다.`+(K4==='sq7'?' 대각선 : 변은 7 : 5에 아주 가깝지만 같지는 않습니다.':'')}
+  else msg4=`배수 ${n.toLocaleString('ko-KR')}쌍을 모두 시험했는데 판정이 한 번도 갈리지 않았습니다. 두 비는 같습니다(물론 정의는 모든 배수를 요구합니다).`+(PR4[K4].irr?` 그런데 크기가 딱 같아지는 배수는 한 번도 나오지 않았습니다. 정수 비로 적을 수 없는 비인데도 시험은 그대로 돌아갑니다. 에우독소스는 같음을 대상 자체에서 찾는 대신, 시험들이 두 대상을 갈라내지 못하면 같다고 선언했습니다.`:` 같아지는 배수도 ${ties}쌍 있었고, 그때도 두 쪽이 함께 같아졌습니다.`);
+  draw4()});
+
+/* 실험 5 */
+const CAT=`<g transform="translate(-26,-26) scale(0.52)"><path d="M18 40 L22 8 L42 30 Q50 26 58 30 L78 8 L82 40 Q92 70 50 92 Q8 70 18 40 Z" fill="currentColor"/><circle cx="38" cy="52" r="5" fill="var(--bg)"/><circle cx="64" cy="52" r="5" fill="var(--bg)"/><path d="M47 64 L53 64 L50 68 Z" fill="var(--bg)"/></g>`;
+const SM=[{id:'cat',n:'고양이',g:CAT},{id:'6',n:'숫자 6',t:'6'},{id:'9',n:'숫자 9',t:'9'},{id:'b',n:'글자 b',t:'b'},{id:'d',n:'글자 d',t:'d'}];
+const MAPF={cat:'cat','6':null,'9':null,b:'d',d:'b'},MAPR={cat:'cat','6':'9','9':'6',b:'q',d:'p'};
+const NM={cat:'고양이','6':'6','9':'9',b:'b',d:'d',q:'q',p:'p'};
+function glyph(S,tr){const inner=S.g||`<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-size="52" font-weight="500" font-family="Noto Sans KR,system-ui,sans-serif" fill="currentColor">${S.t}</text>`;return`<svg viewBox="-34 -34 68 68" style="width:32px;height:32px;display:inline-block;color:var(--ink)"><g transform="${tr}">${inner}</g></svg>`}
+function draw5(){const T=$('aT').checked,F=$('aF').checked,R=$('aR').checked;const merges=[];
+  $('ag5').innerHTML=SM.map(S=>{const parts=[glyph(S,'')];let bad=[];
+    if(T)parts.push(glyph(S,'translate(4,-3) scale(1.15)'));
+    if(F){parts.push(glyph(S,'scale(-1,1)'));const r=MAPF[S.id];if(r&&r!==S.id){bad.push(`뒤집으면 ${NM[r]}`)}}
+    if(R){parts.push(glyph(S,'rotate(180)'));const r=MAPR[S.id];if(r&&r!==S.id){bad.push(`돌리면 ${NM[r]}`)}}
+    const hit=bad.filter(x=>/ (6|9|b|d)$/.test(x));if(hit.length)merges.push(S.n+'('+hit.join(', ')+')');
+    return`<div class="pc ${hit.length?'diff':'same'}">${parts.join('')}<br>${S.n}<b>${hit.length?hit.join(', ')+(/6$/.test(hit[hit.length-1])?'과':'와')+' 같아짐':bad.length?bad.join(', ')+'처럼 보임':'여전히 '+S.n}</b></div>`}).join('');
+  let m=merges.length?`허락한 움직임 때문에 구별해야 할 차이가 지워졌습니다: ${merges.join('; ')}. 고양이 사진 앞에서는 아무 문제가 없던 움직임이 숫자와 글자 앞에서는 다른 것을 같게 만듭니다.`:`지금의 목록으로는 다섯 모두 자기 자신으로 남습니다. 옮겨도, 키워도 고양이는 고양이이고 6은 6입니다. ‘180도 돌리기’를 켜 보세요.`;
+    m+=' 기계에게 어떤 목록을 줄지는 무엇을 하려는지가 정하고, 그 목록은 기계가 아니라 사람이 고릅니다.';
+  $('st5').textContent=m}
+['aT','aF','aR'].forEach(i=>$(i).addEventListener('change',draw5));
+
+const ro=new ResizeObserver(()=>{draw1();draw3();draw4()});['c1','c3','c4'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>{draw1();draw2();draw3();draw4();draw5()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+draw1();draw2();draw3();draw4();draw5();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차원을 하나 올리면: 덴 불변량과 잴 수 없는 조각</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 강의실 실험대. 차분하고 정확하게, 숫자는 책과 같게.
+   IDEA: 공간에서는 부피 하나로 끝나지 않는다(덴의 이름표). 잴 수 없는 조각을 허락하면 공 하나가 둘이 된다. 무엇을 허락하느냐가 같음을 정한다.
+   COLOUR: 지워지는 모서리 회색, 남는 모서리 빨강 #B33A3A, 조각 넷은 빨강·파랑·금색·초록, 짙은 파랑 #1F4E79. Noto Sans KR. 820px 아래에서 세로로. */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1d2430;--mute:#5d6672;--rule:#d9dee5;--navy:#1F4E79;--blue:#2E74B5;--red:#B33A3A;--grn:#3E8E5E;--gold:#C8961E;--panel:#f6f7f9;--pa:#bcd6ee;--pb:#f0d79a;--hi:#fdf1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}}
+:root[data-theme=dark]{--bg:#121417;--ink:#e6e9ee;--mute:#9aa3ae;--rule:#2c333c;--navy:#a9c7e6;--blue:#6aa6dc;--red:#e07a7a;--grn:#7cc49a;--gold:#e2b84f;--panel:#1a1e23;--pa:#4f7396;--pb:#8a7337;--hi:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2.sec{font-size:clamp(20px,2.4vw,26px);margin:36px 0 6px;color:var(--navy)}
+.lede{color:var(--mute);max-width:76ch;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:14px}
+.card h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.card p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.main{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+button.sm{min-height:36px;min-width:36px;padding:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.rg{display:block;font-weight:500;font-size:15px;margin-top:8px}
+label.rg output{float:right;color:var(--navy);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.fig{position:relative;height:420px;touch-action:none;cursor:grab}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .hint{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mute);pointer-events:none}
+.sq{position:relative;height:380px}.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pres button{min-height:40px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{font-size:12.5px;color:var(--mute);font-weight:500}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.status{margin-top:12px;padding:12px 14px;border-left:4px solid var(--navy);background:var(--bg);font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:start;margin-top:10px}
+.pad button{min-width:52px;padding:0}
+.note{color:var(--mute);font-size:13px;margin-top:22px;max-width:86ch}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:340px}.sq{height:320px}}
+.sq2{position:relative;height:420px}.sq2>svg{position:absolute;inset:0;width:100%;height:100%}
+.pane{position:relative;height:420px;touch-action:none}.pane>svg,.pane>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;height:260px}.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil{position:relative;height:230px}.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center}
+.num b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.num span{font-size:12.5px;color:var(--mute)}
+.cell{cursor:pointer}
+@media(max-width:820px){.sq2{height:340px}}
+.cay{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;width:100%}
+.cay th,.cay td{border:1px solid var(--rule);padding:0;text-align:center;font-size:14px;height:38px;min-width:42px}
+.cay th{background:var(--bg);color:var(--mute);font-weight:600}
+.cay td{cursor:pointer}.cay td.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}.cay td.nc{outline:2px solid var(--red);outline-offset:-3px}
+.mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.mv button{min-height:42px;font-size:14px;padding:0 6px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:var(--mute);background:var(--bg);cursor:pointer}
+.gc svg{width:100%;height:70px;display:block}.gc.same{border-color:var(--grn);color:var(--ink);font-weight:600}
+.lad{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}.lad button{text-align:left;min-height:44px}
+@media(max-width:820px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px;max-height:430px;overflow:auto}
+.cfg{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px;text-align:center;font-size:12px;color:var(--mute)}
+.cfg svg{width:100%;display:block}
+.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;max-height:400px;overflow:auto}
+.big2{font-size:34px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.rel{border-collapse:collapse;margin-top:8px}.rel th,.rel td{width:40px;height:36px;text-align:center;border:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.rel th{background:var(--bg);color:var(--mute);font-weight:600;font-size:13px}.rel td{cursor:pointer;font-size:18px;font-weight:700;color:var(--navy)}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.chk div{border:2px solid var(--rule);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.chk .ok{border-color:var(--grn);color:var(--grn)}.chk .no{border-color:var(--red);color:var(--red)}
+
+:root{--vio:#7a5ba8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vio:#b49ad9}}:root[data-theme=dark]{--vio:#b49ad9}
+.wts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.grp{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.pane{height:320px}}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;font-size:14px}
+.mt button{min-height:40px;font-size:14px;padding:0 10px}
+.mt .ar{color:var(--mute)}
+.cay td.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}.cay td.bad{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red);font-weight:700}
+.cay td small{display:block;font-size:10.5px;line-height:1;color:var(--mute);font-weight:400}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tw h3{font-size:14px;margin:0;color:var(--navy)}
+.legend{font-size:12.5px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.tw{grid-template-columns:minmax(0,1fr)}}
+.p15{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:0 auto;aspect-ratio:1}
+.p15 button{min-height:0;height:100%;font-size:clamp(18px,4vw,26px);font-weight:700;background:var(--pa);border-color:var(--rule);padding:0}
+.p15 button.e{background:transparent;border-style:dashed;cursor:default}
+.p15 button.hl{background:var(--pb)}
+.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+td.y{color:var(--grn);font-weight:700}td.n{color:var(--red);font-weight:700}
+input.wd{font:inherit;font-size:17px;letter-spacing:.06em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.7;margin-top:8px;word-break:break-all}
+td.q{color:var(--gold);font-weight:700}
+.prog td:first-child{text-align:left;font-size:13.5px}
+.node{cursor:pointer}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border:2px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px 6px;text-align:center;font-size:12.5px;color:var(--mute)}
+.pc svg{width:100%;height:84px;display:block}.pc b{display:block;font-size:13px}
+.pc.same{border-color:var(--grn)}.pc.same b{color:var(--grn)}.pc.diff b{color:var(--red)}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.ck label{display:flex;align-items:center;gap:6px;min-height:40px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--navy)}
+.aug{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.rk{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.2em;gap:4px 8px;align-items:center;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.rk .bar{height:14px;border-radius:3px;background:var(--navy);opacity:.7}.rk .bar.g{background:var(--grn);opacity:1}
+.rec td{font-size:13px;padding:5px 4px}
+tr.lk td{background:color-mix(in srgb,var(--grn) 12%,transparent)}tr.rv td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.mx{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
+.mx th,.mx td{width:38px;height:34px;text-align:center;font-size:12px;border:1px solid var(--rule)}
+.mx th{background:var(--bg);color:var(--mute);font-weight:600}.mx td.bad{outline:3px solid var(--red);outline-offset:-3px;font-weight:700}
+.app td{font-size:13px;padding:5px 4px}
+</style>
+</head>
+<body>
+<a href="index.html" style="display:inline-block;margin:14px 0 0 max(4vw,16px);font:14px/1 'Noto Sans KR',system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--navy);text-decoration:none;border:1px solid var(--rule)">← 실험 목록</a>
+<main class="band">
+<h1>차원을 하나 올리면: 덴 불변량과 잴 수 없는 조각</h1>
+<p class="lede">『같은 것의 수학』 5장의 실험대입니다. 입체의 모서리마다 길이와 이면각을 적어 덴의 이름표를 만들고, 부피를 맞춘 정사면체와 정육면체가 왜 잘라 붙여 서로가 될 수 없는지 봅니다. 잘라도 이름표의 합이 그대로라는 것을 장부로 확인하고, 바나흐–타르스키 역설의 뼈대인 ‘네 조각으로 나눠 옮기기만 해서 둘 만들기’를 해 봅니다. 끝으로 대표를 고를 규칙이 없는 무리를 봅니다.</p>
+
+<h2 class="sec">실험 1 · 덴의 이름표 (그림 5.1)</h2>
+<p class="lede">두 입체를 고르세요. 오른쪽 입체는 부피가 왼쪽과 같도록 크기를 맞춥니다. 모서리마다 (길이, 이면각)의 쌍을 적고 규칙에 따라 합치고 지웁니다. 지워지는 모서리는 회색, 이름표에 남는 모서리는 빨강입니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c1" style="height:280px"></div></div>
+  <div class="card">
+    <h3>왼쪽</h3><div class="pres" id="pl1"></div>
+    <h3 style="margin-top:8px">오른쪽 (부피를 왼쪽에 맞춤)</h3><div class="pres" id="pr1"></div>
+    <table class="tbl" id="tb1"></table>
+    <div class="status" id="st1" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 2 · 잘라도 이름표의 합은 그대로</h2>
+<p class="lede">입체 하나를 조각으로 자른 장부입니다. 단추를 차례로 누르며 세 규칙을 적용해 보세요. 조각들의 이름표를 모두 더한 것이 원래 입체의 이름표와 같아지는지 봅니다.</p>
+<div class="two">
+  <div class="card" style="overflow-x:auto"><table class="tbl" id="tb2"></table></div>
+  <div class="card">
+    <div class="pres" id="pr2"><button data-p="cube">정육면체 → 삼각기둥 둘</button><button data-p="tet">모서리 2인 정사면체 → 정사면체 넷 + 정팔면체 하나</button></div>
+    <div class="btns"><button id="s2" class="main">다음 규칙 적용</button><button id="r2">처음으로</button></div>
+    <div class="status" id="st2" aria-live="polite"></div>
+  </div>
+</div>
+
+<h2 class="sec">실험 3 · 네 조각을 옮기기만 해서 둘 만들기 (그림 5.2)</h2>
+<p class="lede">공간의 회전 가운데 서로 아무 관계도 맺지 않는 둘을 a, b라 하고(되돌리는 회전은 A, B), 이 넷을 잇달아 해서 닿는 곳들을 나무로 그렸습니다. 한가운데가 출발점이고, 처음에 어느 쪽으로 갔는지에 따라 네 조각으로 색을 나눴습니다. 두 조각을 한 번씩 돌리기만 하면 나무가 통째로 두 그루가 됩니다.</p>
+<div class="card" style="margin-top:16px"><div class="chart" id="c3" style="height:300px"></div>
+  <div class="btns"><button id="g3a" class="main">첫째 나무: a 조각 + A 조각을 a만큼 돌리기</button><button id="g3b" class="main">둘째 나무: b 조각 + B 조각을 b만큼 돌리기</button><button id="r3">처음으로</button></div>
+  <div class="status" id="st3" aria-live="polite"></div>
+</div>
+
+<h2 class="sec">실험 4 · 신발과 양말 (생각해 보기)</h2>
+<p class="lede">0과 1 사이의 수를 원 위에 늘어놓고, 차이가 유리수인 두 수를 같은 무리로 묶습니다(비탈리). 점을 골라 그 무리에 든 수들을 보세요. 분모를 키울수록 한 무리가 원을 빽빽하게 채웁니다.</p>
+<div class="two">
+  <div class="card"><div class="chart" id="c4" style="height:300px"></div></div>
+  <div class="card">
+    <div class="pres" id="pt4"><button data-v="0">0이 든 무리 (유리수)</button><button data-v="r2">√2 − 1이 든 무리</button><button data-v="pi">π − 3이 든 무리</button></div>
+    <label class="rg" for="q4">분모를 몇까지 <output id="q4o"></output></label><input id="q4" type="range" min="1" max="40" step="1" value="6">
+    <div class="status" id="st4" aria-live="polite"></div>
+  </div>
+</div>
+
+<p class="note">실험 1의 이면각은 정육면체 90°, 정사면체 약 70.53°(cos가 1/3인 각), 정팔면체 약 109.47°(180° − 70.53°), 정삼각기둥 60°와 90°입니다. 정팔면체의 109.47°는 180°를 빼면(셋째 규칙) −70.53°와 같은 자리에 놓입니다. 이름표는 ‘길이 ⊗ 70.53°’의 몇 배인지로 적었습니다. 이 실험의 입체들에서 지워지지 않는 각은 70.53° 하나뿐이기 때문입니다.<br>
+실험 3의 나무는 출발점에서 다섯 걸음까지만 그렸습니다. 실제 역설에서는 이런 회전 둘을 공의 점들에 작용시키고, 같은 궤도에서 대표를 하나씩 고르는 데 선택공리를 씁니다. 그렇게 만든 조각은 부피를 매길 수 없고 그릴 수도 없습니다.<br>
+실험 4의 원 둘레는 0에서 1까지이고, 1을 넘으면 1을 뺍니다(0과 1은 같은 점). 무리마다 대표를 하나씩 고른 집합이 비탈리의 잴 수 없는 집합입니다.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function size(el){const r=el.getBoundingClientRect();return[Math.max(240,r.width),Math.max(160,r.height)]}
+const mn=v=>String(v).replace('-','−');
+const BAT='1101001110',RO='1001001000';const jo=(n,a,b)=>{const d=String(n).replace(/\D/g,'').slice(-1);return mn(n)+((a==='으로'?RO:BAT)[d]==='1'?a:b)};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TH=Math.acos(1/3)*180/Math.PI;
+
+/* 실험 1 */
+function cubeG(){const V=[];for(const x of[-.5,.5])for(const y of[-.5,.5])for(const z of[-.5,.5])V.push([x,y,z]);const E=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=V[i].reduce((s,v,k)=>s+Math.abs(v-V[j][k]),0);if(Math.abs(d-1)<1e-9)E.push([i,j,90])}return{V,E}}
+function boxG(){const g=cubeG();g.V=g.V.map(([x,y,z])=>[x,y*2,z]);return g}
+function tetG(){const s=1/(2*Math.SQRT2),V=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(p=>p.map(v=>v*s));const E=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)E.push([i,j,TH]);return{V,E}}
+function octG(){const s=1/Math.SQRT2,V=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(p=>p.map(v=>v*s));const E=[];for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const d=Math.hypot(...V[i].map((v,k)=>v-V[j][k]));if(Math.abs(d-1)<1e-9)E.push([i,j,180-TH])}return{V,E}}
+function prismG(){const t=[0,120,240].map(a=>[Math.cos(a*Math.PI/180)/Math.sqrt(3),Math.sin(a*Math.PI/180)/Math.sqrt(3)]),V=[...t.map(([x,z])=>[x,-.5,z]),...t.map(([x,z])=>[x,.5,z])];const E=[[0,1,90],[1,2,90],[2,0,90],[3,4,90],[4,5,90],[5,3,90],[0,3,60],[1,4,60],[2,5,60]];return{V,E}}
+const SOL={cube:{n:'정육면체',g:cubeG(),vol:1,c:0},tet:{n:'정사면체',g:tetG(),vol:1/(6*Math.SQRT2),c:6},oct:{n:'정팔면체',g:octG(),vol:Math.SQRT2/3,c:-12},prism:{n:'정삼각기둥',g:prismG(),vol:Math.sqrt(3)/4,c:0},box:{n:'1×1×2 직육면체',g:boxG(),vol:2,c:0}};
+let L1='tet',R1='cube',rot=0.6,raf=null;
+const isRat=a=>[30,45,60,90,120,135,150,180].some(r=>Math.abs(a-r)<1e-6);
+const lenOf=(g,e)=>Math.hypot(...g.V[e[0]].map((v,k)=>v-g.V[e[1]][k]));
+function proj(p,cx,cy,sc){const [x,y,z]=p,ca=Math.cos(rot),sa=Math.sin(rot),x1=x*ca+z*sa,z1=-x*sa+z*ca,cb=Math.cos(0.45),sb=Math.sin(0.45),y1=y*cb-z1*sb;return[cx+x1*sc,cy-y1*sc]}
+function drawSolids(){const el=$('c1'),[W,H]=size(el),mu=css('--mute'),rd=css('--red'),ink=css('--ink');const sL=1,sR=Math.cbrt(SOL[L1].vol/SOL[R1].vol);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;const base=Math.min(W/4,H/2)-22;const ext=Math.max(...[[L1,sL],[R1,sR]].map(([k,sc])=>Math.max(...SOL[k].g.V.map(p=>Math.hypot(...p)))*sc)),U1=base/ext;
+  [[L1,sL,W/4],[R1,sR,3*W/4]].forEach(([k,sc,cx])=>{const S=SOL[k],g=S.g,unit=U1;
+    g.E.forEach(e=>{const [x1,y1]=proj(g.V[e[0]].map(v=>v*sc),cx,H/2+6,unit),[x2,y2]=proj(g.V[e[1]].map(v=>v*sc),cx,H/2+6,unit),r=isRat(e[2]);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${r?mu:rd}" stroke-width="${r?1.6:2.6}" ${r?'stroke-dasharray="5 3"':''} stroke-linecap="round"/>`});
+    s+=`<text x="${cx}" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${S.n}</text>`});
+  el.innerHTML=s+'</svg>'}
+const dehn=(k,sc)=>SOL[k].c*sc;
+const dS=v=>Math.abs(v)<1e-9?'비어 있음 (0)':`${mn(v.toFixed(2))} ⊗ 70.53°`;
+function angs(k){const m={};SOL[k].g.E.forEach(e=>{const a=e[2].toFixed(2);m[a]=(m[a]||0)+1});return Object.entries(m).map(([a,n])=>`${(+a).toFixed(2).replace(/\.00$/,'')}° × ${n}`).join(', ')}
+function draw1(){['pl1','pr1'].forEach((id,i)=>{$(id).innerHTML=Object.entries(SOL).map(([k,S])=>`<button data-k="${k}" class="${(i?R1:L1)===k?'on':''}">${S.n}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(i)R1=b.dataset.k;else L1=b.dataset.k;draw1()}))});
+  const sR=Math.cbrt(SOL[L1].vol/SOL[R1].vol),dl=dehn(L1,1),dr=dehn(R1,sR);
+  $('tb1').innerHTML=`<tr><th></th><th>${SOL[L1].n}</th><th>${SOL[R1].n}</th></tr><tr><td>모서리 길이</td><td>1</td><td>${sR.toFixed(3)}</td></tr><tr><td>이면각</td><td>${angs(L1)}</td><td>${angs(R1)}</td></tr><tr><td>부피</td><td>${SOL[L1].vol.toFixed(4)}</td><td>${(SOL[R1].vol*sR**3).toFixed(4)}</td></tr><tr><td>덴의 이름표</td><td>${dS(dl)}</td><td>${dS(dr)}</td></tr>`;
+  const same=Math.abs(dl-dr)<1e-6;let m=`부피는 둘 다 ${jo(SOL[L1].vol.toFixed(4),'으로','로')} 맞췄습니다. `;
+  const tp=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?'은':'는')};const why=k=>SOL[k].c===0?`${tp(SOL[k].n)} 이면각이 모두 180°의 유리수 배(${angs(k).replace(/ × \d+/g,'')})라 셋째 규칙에 모든 쌍이 지워집니다`:k==='tet'?'정사면체의 70.53°는 180°의 유리수 배가 아니라 지워지지 않습니다':'정팔면체의 109.47°는 180°를 빼면 −70.53°가 되어 지워지지 않습니다';
+  m+=L1===R1?'같은 입체이니 이름표도 같습니다.':same?`이름표도 같습니다(${dS(dl)}). 시들러가 보인 대로, 부피와 덴의 값이 모두 같으면 반드시 잘라 붙여 서로가 될 수 있습니다. ${why(L1)}.`:`그런데 이름표가 다릅니다. ${why(L1)}. ${why(R1)}. 이름표가 다르니 아무리 잘라도 서로가 될 수 없습니다. 모든 절단 방법을 시도한 것이 아니라, 자르고 붙여도 변하지 않는 값 하나를 재어 끝냈습니다.`;
+  $('st1').textContent=m;drawSolids()}
+function spin(){rot+=0.008;drawSolids();raf=requestAnimationFrame(spin)}
+if(!RM){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(!raf)raf=requestAnimationFrame(spin)}else{cancelAnimationFrame(raf);raf=null}})});io.observe($('c1'))}
+
+/* 실험 2 */
+const LED={
+ cube:{orig:'(1, 90°) × 12',steps:[
+  ['쌍 적기','(1, 90°) × 12','기둥 둘: (1, 90°) × 10, (1, 45°) × 4, (√2, 90°) × 4','잘린 면은 정육면체의 대각선 두 개를 지나는 평면입니다. 기둥마다 모서리가 9개입니다.'],
+  ['규칙 2: 같은 자리에서 만나는 각 더하기','그대로','(1, 90°) × 12, (√2, 180°) × 2','원래 모서리 위에서 두 기둥이 만나는 (1, 45°) + (1, 45°) = (1, 90°)가 두 번, 잘린 면이 겉면과 만나는 대각선에서 (√2, 90°) + (√2, 90°) = (√2, 180°)가 두 번 생깁니다.'],
+  ['규칙 3: 180°의 유리수 배 지우기','비어 있음 (0)','비어 있음 (0)','90°와 180°는 모두 180°의 유리수 배라 남는 쌍이 없습니다. 조각들의 합과 원래 입체의 이름표가 같습니다.']]},
+ tet:{orig:'(2, 70.53°) × 6',steps:[
+  ['쌍 적기','(2, 70.53°) × 6','작은 정사면체 넷: (1, 70.53°) × 24, 정팔면체: (1, 109.47°) × 12','모서리 2인 정사면체에서 네 귀퉁이를 모서리 1인 정사면체로 떼어 내면 가운데에 모서리 1인 정팔면체가 남습니다.'],
+  ['규칙 2: 같은 자리에서 만나는 각 더하기','그대로','(1, 70.53°) × 12, (1, 180°) × 12','정팔면체의 모서리 12개는 모두 큰 정사면체의 겉면 위에서 작은 정사면체의 모서리와 맞닿습니다. 70.53° + 109.47° = 180°입니다. 나머지 작은 정사면체의 모서리 12개는 큰 정사면체의 모서리를 반씩 나눠 가진 것입니다.'],
+  ['규칙 3: 180°의 유리수 배 지우기','그대로','(1, 70.53°) × 12','겉면 위에서 생긴 (1, 180°)가 모두 지워집니다. 잘린 자리는 흔적을 남기지 않습니다.'],
+  ['규칙 1: 같은 각끼리 길이 더하기','(12, 70.53°)','(12, 70.53°)','반씩 나뉜 모서리가 도로 합쳐집니다. 조각들의 이름표를 모두 더한 것이 원래 이름표와 똑같습니다. 어떻게 잘라도 이렇게 됩니다.']]}};
+let K2='tet',S2=0;
+function draw2(){document.querySelectorAll('#pr2 button').forEach(b=>b.classList.toggle('on',b.dataset.p===K2));const L=LED[K2];
+  $('tb2').innerHTML='<tr><th>단계</th><th>원래 입체</th><th>조각들의 합</th></tr>'+L.steps.slice(0,S2+1).map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  const r=L.steps[S2];$('st2').textContent=r[3]+(S2===L.steps.length-1?'':' ‘다음 규칙 적용’을 누르세요.');$('s2').disabled=S2>=L.steps.length-1}
+$('s2').addEventListener('click',()=>{S2++;draw2()});$('r2').addEventListener('click',()=>{S2=0;draw2()});
+document.querySelectorAll('#pr2 button').forEach(b=>b.addEventListener('click',()=>{K2=b.dataset.p;S2=0;draw2()}));
+
+/* 실험 3 */
+const DIR={a:[1,0],A:[-1,0],b:[0,-1],B:[0,1]},INV={a:'A',A:'a',b:'B',B:'b'},COL={a:'--red',A:'--blue',b:'--gold',B:'--grn'};
+const WORDS=[''];(function(){let fr=[''];for(let d=1;d<=5;d++){const nf=[];fr.forEach(w=>{for(const c of'aAbB'){if(w&&INV[w[w.length-1]]===c)continue;nf.push(w+c)}});WORDS.push(...nf);fr=nf}})();
+const pos=w=>{let x=0,y=0,l=1;for(const c of w){x+=DIR[c][0]*l;y+=DIR[c][1]*l;l*=0.47}return[x,y]};
+let st3={a:0,b:0},an3=null;
+function draw3(){const el=$('c3'),[W,H]=size(el),ink=css('--ink'),mu=css('--mute');const pw=W/3,sc=Math.min(pw,H-30)/4.1;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  const node=(px,py,c,r)=>`<circle cx="${px}" cy="${py}" r="${r}" fill="${c}"/>`;
+  const panel=(cx,title,items)=>{let t=`<text x="${cx}" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ink}">${title}</text>`;items.forEach(([p,q,c,d])=>{t+=`<line x1="${cx+q[0]*sc}" y1="${H/2+10+q[1]*sc}" x2="${cx+p[0]*sc}" y2="${H/2+10+p[1]*sc}" stroke="${c}" stroke-width="${Math.max(0.6,2.2-d*0.35)}" stroke-opacity=".85"/>`});items.forEach(([p,q,c,d])=>t+=node(cx+p[0]*sc,H/2+10+p[1]*sc,c,Math.max(1.2,3.6-d*0.55)));return t};
+  const orig=WORDS.filter(w=>w).map(w=>[pos(w),pos(w.slice(0,-1)),css(COL[w[0]]),w.length]);
+  s+=panel(pw/2,'처음 나무 (네 조각)',orig)+`<circle cx="${pw/2}" cy="${H/2+10}" r="4" fill="${ink}"/>`;
+  const copy=(L,u,cx)=>{const keep=WORDS.filter(w=>w[0]===L).map(w=>[pos(w),pos(w.slice(0,-1)),css(COL[L]),w.length]);
+    const mv=WORDS.filter(w=>w[0]===INV[L]).map(w=>{const x=w.slice(1),p0=pos(w),p1=pos(x),q0=pos(w.slice(0,-1)),q1=pos(x.slice(0,-1));const P=[p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u],Q=x.length?[q0[0]+(q1[0]-q0[0])*u,q0[1]+(q1[1]-q0[1])*u]:P;return[P,Q,css(COL[INV[L]]),x.length]});
+    return panel(cx,L==='a'?'첫째 나무':'둘째 나무',[...keep,...mv])};
+  if(st3.a>0)s+=copy('a',st3.a,pw*1.5);else s+=`<text x="${pw*1.5}" y="${H/2}" text-anchor="middle" font-size="12" fill="${mu}">첫째 나무 자리</text>`;
+  if(st3.b>0)s+=copy('b',st3.b,pw*2.5);else s+=`<text x="${pw*2.5}" y="${H/2}" text-anchor="middle" font-size="12" fill="${mu}">둘째 나무 자리</text>`;
+  el.innerHTML=s+'</svg>';
+  let m='처음 나무를 출발점 하나와 네 조각(a로 시작: 빨강, A로 시작: 파랑, b로 시작: 금색, B로 시작: 초록)으로 나눴습니다. ';
+  if(st3.a>=1)m+='첫째 나무: 빨강 조각은 그대로 두고, 파랑 조각 전체에 a를 한 번 더 했습니다. A 다음에 a를 하면 되돌아오니, 파랑 조각이 출발점과 파랑·금색·초록 방향 전체를 덮어 빨강과 합쳐 나무 한 그루가 됩니다. ';
+  if(st3.b>=1)m+='둘째 나무: 금색 조각은 그대로 두고 초록 조각에 b를 했더니, 역시 나무 한 그루가 됩니다. ';
+  m+=st3.a>=1&&st3.b>=1?'조각 넷을 옮기고 돌리기만 했는데 나무가 둘이 되었습니다(그림은 다섯 걸음까지라 옮긴 조각의 가장자리가 한 걸음 모자라지만, 끝없이 이어진 나무에서는 빈틈이 없습니다). 이 나무를 공 위의 점들로 옮겨 심은 것이 바나흐–타르스키 역설입니다. 평면의 움직임에서는 이렇게 서로 아무 관계도 맺지 않는 둘을 찾을 수 없어서, 원은 둘로 불릴 수 없습니다.':'단추를 눌러 보세요.';
+  $('st3').textContent=m}
+function anim3(k){cancelAnimationFrame(an3);if(RM){st3[k]=1;draw3();return}const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/1400);st3[k]=Math.max(0.001,u<.5?2*u*u:1-2*(1-u)**2);draw3();if(u<1)an3=requestAnimationFrame(f)};an3=requestAnimationFrame(f)}
+$('g3a').addEventListener('click',()=>anim3('a'));$('g3b').addEventListener('click',()=>anim3('b'));$('r3').addEventListener('click',()=>{cancelAnimationFrame(an3);st3={a:0,b:0};draw3()});
+
+/* 실험 4 */
+let X4='r2';
+const X0={'0':0,r2:Math.SQRT2-1,pi:Math.PI-3},XN={'0':'0','r2':'√2 − 1','pi':'π − 3'};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function draw4(){const N=+$('q4').value;$('q4o').textContent=N;document.querySelectorAll('#pt4 button').forEach(b=>b.classList.toggle('on',b.dataset.v===X4));
+  const el=$('c4'),[W,H]=size(el),mu=css('--mute'),nv=css('--navy'),rd=css('--red'),R=Math.min(W,H)/2-26,cx=W/2,cy=H/2;
+  const pts=[];for(let q=1;q<=N;q++)for(let p=0;p<q;p++)if(gcd(p,q)===1)pts.push({v:(X0[X4]+p/q)%1,q});
+  let s=`<svg viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${mu}"/>`;
+  pts.forEach(o=>{const a=-Math.PI/2+o.v*2*Math.PI;s+=`<circle cx="${cx+R*Math.cos(a)}" cy="${cy+R*Math.sin(a)}" r="${o.q===1?6:Math.max(1.6,4-o.q*0.08)}" fill="${o.q===1?rd:nv}" fill-opacity="${o.q===1?1:0.7}"/>`});
+  s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="12" fill="${mu}">${XN[X4]}의 무리</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="12" fill="${mu}">점 ${pts.length}개</text><text x="${cx}" y="${cy-R-8}" text-anchor="middle" font-size="11" fill="${mu}">0 = 1</text>`;el.innerHTML=s+'</svg>';
+  let m=`${XN[X4]}에 분모가 ${N} 이하인 유리수를 더한 수 ${pts.length}개를 찍었습니다(빨간 점이 ${XN[X4]}). 분모를 키울수록 원의 어느 곳에든 이 무리의 점이 가까이 옵니다. 모든 무리가 이렇게 원 전체에 빽빽이 흩어져 있고, 무리는 셀 수 없이 많습니다. `;
+  m+=X4==='0'?'유리수의 무리에서는 ‘0을 고른다’는 규칙을 적을 수 있습니다. 신발의 왼쪽 짝처럼요. ':'이 무리에서도 이 점 하나를 대표로 고를 수는 있습니다. ';
+  m+='그러나 모든 무리에 한꺼번에 통하는 고르는 규칙은 적을 방법이 없습니다. 무리 안의 수들은 양말처럼 서로 구별할 표지가 없기 때문입니다. 선택공리는 그래도 무리마다 하나씩 고를 수 있다고 선언합니다. 그렇게 고른 집합을 유리수만큼씩 돌린 사본들은 서로 겹치지 않고 원 전체를 덮는데, 그 셀 수 있는 개수의 사본들은 모두 길이가 같아야 하니, 그 길이가 0이면 합이 0이고 0보다 크면 합이 끝없이 커집니다. 어느 쪽이든 원의 길이 1과 맞지 않으니, 이 집합에는 길이를 매길 수 없습니다.';
+  $('st4').textContent=m}
+$('q4').addEventListener('input',draw4);document.querySelectorAll('#pt4 button').forEach(b=>b.addEventListener('click',()=>{X4=b.dataset.v;draw4()}));
+
+const ro=new ResizeObserver(()=>{drawSolids();draw3();draw4()});['c1','c3','c4'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>{draw1();draw2();draw3();draw4()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+draw1();draw2();draw3();draw4();
+}
+</script>
+</body>
+</html>
