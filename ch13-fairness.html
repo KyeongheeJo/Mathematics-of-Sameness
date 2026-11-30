@@ -169,7 +169,7 @@ tr.lk td{background:color-mix(in srgb,var(--grn) 12%,transparent)}tr.rv td{backg
   </div>
 </div>
 
-<div class="xlink" style="margin-top:22px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);font-size:14.5px;max-width:86ch"><a style="color:var(--navy);font-weight:700" href="https://kyeongheejo.github.io/Geometry-of-Relations/ch13-fairness.html" target="_blank" rel="noopener">함께 보기 · 『관계의 기하학』 13장 「함께 설 수 없는 두 공정성」 →</a><br>점수 순으로 늘어선 두 집단 위에서 기준선을 직접 옮기며, 세 가지 잣대가 한꺼번에 맞지 않는 자리를 찾아봅니다.</div>
+<div class="xlink" style="margin-top:22px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);font-size:14.5px;max-width:86ch"><a style="color:var(--navy);font-weight:700" href="https://kyeongheejo.github.io/Geometry-of-Relations/ch13-together.html?only=2" target="_blank" rel="noopener">함께 보기 · 『관계의 기하학』 13장 「함께 설 수 없는 두 공정성」 →</a><br>점수 순으로 늘어선 두 집단 위에서 기준선을 직접 옮기며, 세 가지 잣대가 한꺼번에 맞지 않는 자리를 찾아봅니다.</div>
 <p class="note">실험 1의 거리는 넣기로 한 항목마다 차이를 0~1로 맞춰 제곱해 더한 뒤 항목 수로 나누고 제곱근을 씌운 값입니다(경력 10년, 공백 24개월을 1로 봄. 출신 학교는 세 등급). ‘지난 결정에서 배운 자’는 지난해의 결정을 잘 가르는 항목(출신 학교와 공백)에 무게를 크게 둔 자입니다.<br>
 실험 2의 ‘다음 해’에는 회사가 지난해 뽑은 사람들의 성과 평균을 보고, 성과가 낮게 나온 집단의 몫을 그만큼 줄인다고 두었습니다. 성과는 자격에 작은 잡음을 더한 값입니다.<br>
 실험 3에서 ‘점수의 뜻’은 고위험으로 찍힌 사람 가운데 실제 재범한 비율, ‘억울하게 찍히는 비율’은 재범하지 않은 사람 가운데 고위험으로 찍힌 비율입니다. ‘점수의 뜻을 같게’에서는 그 값을 60%로 맞춥니다. 처음 값(재범 비율 30%와 60%, 잡아내는 비율 80%)에서 집단 가는 책의 그림 13.2와 같은 23%가 나옵니다. 그림의 집단 나(70%)는 잡아내는 비율을 70%로 잡은 것이라, 이 실험에서는 80%가 됩니다.</p>
@@ -269,6 +269,48 @@ const ro=new ResizeObserver(()=>{draw2();draw3()});['c2','c3'].forEach(i=>ro.obs
 new MutationObserver(()=>{draw1();draw2();draw3()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 draw1();reset2();draw2();draw3();
 }
+</script>
+<!-- XP-NAV: 실험마다 고유 주소(#expN)와 한 실험만 보기(?only=N) -->
+<style>
+.xp-tool{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 8px}
+.xp-tool button,.xp-bar button{min-height:34px;padding:0 12px;font:inherit;font-size:13.5px;border-radius:8px;border:1px solid var(--rule,#d9dee5);background:var(--panel,#f6f7f9);color:var(--navy,#1F4E79);cursor:pointer}
+.xp-tool button:hover,.xp-bar button:hover{border-color:var(--navy,#1F4E79)}
+.xp-tool button:focus-visible,.xp-bar button:focus-visible{outline:3px solid var(--blue,#2E74B5);outline-offset:2px}
+.xp-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px;padding:8px 10px;border:1px solid var(--rule,#d9dee5);border-radius:10px;background:var(--panel,#f6f7f9);font-size:14px}
+.xp-bar b{color:var(--navy,#1F4E79);margin-right:auto}
+.xp-hide{display:none!important}
+@media print{.xp-tool,.xp-bar{display:none!important}}
+</style>
+<script>
+(()=>{
+  const main=document.querySelector('main');if(!main)return;
+  const hs=[...main.children].filter(e=>e.matches('h2.sec'));if(!hs.length)return;
+  const segs=hs.map(h=>{const els=[h];let n=h.nextElementSibling;while(n&&!n.matches('h2.sec,p.note,.xlink')){els.push(n);n=n.nextElementSibling}return els});
+  const name=h=>h.textContent.replace(/\s*\(.*?\)\s*$/,'').trim();
+  const rest=[...main.children].filter(e=>!e.matches('h1')&&!segs.some(s=>s.includes(e)));
+  let cur=0;
+  const bar=document.createElement('div');bar.className='xp-bar xp-hide';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','실험 이동');
+  main.querySelector('h1').after(bar);
+  const setURL=k=>{try{const u=new URL(location.href);if(k){u.searchParams.set('only',k);u.hash=''}else{u.searchParams.delete('only');u.hash=''}history.replaceState(null,'',u)}catch(e){}};
+  function show(k,push){cur=k;
+    segs.forEach((s,i)=>s.forEach(e=>e.classList.toggle('xp-hide',!!k&&i!==k-1)));
+    rest.forEach(e=>e.classList.toggle('xp-hide',!!k));
+    hs.forEach(h=>{const t=h.nextElementSibling;if(t&&t.classList.contains('xp-tool'))t.classList.toggle('xp-hide',!!k)});
+    bar.classList.toggle('xp-hide',!k);
+    if(k){bar.innerHTML=`<b>${k} / ${hs.length}</b>`+(k>1?`<button type="button" data-g="${k-1}">← 이전</button>`:'')+(k<hs.length?`<button type="button" data-g="${k+1}">다음 →</button>`:'')+`<button type="button" data-g="0">모든 실험 보기</button>`;
+      bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.g,true)))}
+    if(push)setURL(k);
+    window.dispatchEvent(new Event('resize'));
+    if(k)window.scrollTo(0,0);
+  }
+  hs.forEach((h,i)=>{h.id='exp'+(i+1);const t=document.createElement('div');t.className='xp-tool';
+    t.innerHTML=`<button type="button" aria-label="${name(h)}만 보기">이 실험만 보기</button>`;
+    t.querySelector('button').addEventListener('click',()=>show(i+1,true));
+    const nx=h.nextElementSibling;h.after(t);if(nx&&!segs[i].includes(t))segs[i].splice(1,0,t)});
+  let k=0;try{k=parseInt(new URLSearchParams(location.search).get('only'))||0}catch(e){}
+  if(k>=1&&k<=hs.length)show(k,false);
+  else{const m=(location.hash||'').match(/^#exp(\d+)$/);if(m){const h=document.getElementById('exp'+m[1]);if(h)setTimeout(()=>h.scrollIntoView(),0)}}
+})();
 </script>
 </body>
 </html>

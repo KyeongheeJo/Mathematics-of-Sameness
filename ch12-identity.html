@@ -301,5 +301,47 @@ new MutationObserver(()=>{draw1();draw2();draw3();draw4()}).observe(document.doc
 run1();draw1();draw2();draw3();draw4();
 }
 </script>
+<!-- XP-NAV: 실험마다 고유 주소(#expN)와 한 실험만 보기(?only=N) -->
+<style>
+.xp-tool{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 8px}
+.xp-tool button,.xp-bar button{min-height:34px;padding:0 12px;font:inherit;font-size:13.5px;border-radius:8px;border:1px solid var(--rule,#d9dee5);background:var(--panel,#f6f7f9);color:var(--navy,#1F4E79);cursor:pointer}
+.xp-tool button:hover,.xp-bar button:hover{border-color:var(--navy,#1F4E79)}
+.xp-tool button:focus-visible,.xp-bar button:focus-visible{outline:3px solid var(--blue,#2E74B5);outline-offset:2px}
+.xp-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px;padding:8px 10px;border:1px solid var(--rule,#d9dee5);border-radius:10px;background:var(--panel,#f6f7f9);font-size:14px}
+.xp-bar b{color:var(--navy,#1F4E79);margin-right:auto}
+.xp-hide{display:none!important}
+@media print{.xp-tool,.xp-bar{display:none!important}}
+</style>
+<script>
+(()=>{
+  const main=document.querySelector('main');if(!main)return;
+  const hs=[...main.children].filter(e=>e.matches('h2.sec'));if(!hs.length)return;
+  const segs=hs.map(h=>{const els=[h];let n=h.nextElementSibling;while(n&&!n.matches('h2.sec,p.note,.xlink')){els.push(n);n=n.nextElementSibling}return els});
+  const name=h=>h.textContent.replace(/\s*\(.*?\)\s*$/,'').trim();
+  const rest=[...main.children].filter(e=>!e.matches('h1')&&!segs.some(s=>s.includes(e)));
+  let cur=0;
+  const bar=document.createElement('div');bar.className='xp-bar xp-hide';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','실험 이동');
+  main.querySelector('h1').after(bar);
+  const setURL=k=>{try{const u=new URL(location.href);if(k){u.searchParams.set('only',k);u.hash=''}else{u.searchParams.delete('only');u.hash=''}history.replaceState(null,'',u)}catch(e){}};
+  function show(k,push){cur=k;
+    segs.forEach((s,i)=>s.forEach(e=>e.classList.toggle('xp-hide',!!k&&i!==k-1)));
+    rest.forEach(e=>e.classList.toggle('xp-hide',!!k));
+    hs.forEach(h=>{const t=h.nextElementSibling;if(t&&t.classList.contains('xp-tool'))t.classList.toggle('xp-hide',!!k)});
+    bar.classList.toggle('xp-hide',!k);
+    if(k){bar.innerHTML=`<b>${k} / ${hs.length}</b>`+(k>1?`<button type="button" data-g="${k-1}">← 이전</button>`:'')+(k<hs.length?`<button type="button" data-g="${k+1}">다음 →</button>`:'')+`<button type="button" data-g="0">모든 실험 보기</button>`;
+      bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.g,true)))}
+    if(push)setURL(k);
+    window.dispatchEvent(new Event('resize'));
+    if(k)window.scrollTo(0,0);
+  }
+  hs.forEach((h,i)=>{h.id='exp'+(i+1);const t=document.createElement('div');t.className='xp-tool';
+    t.innerHTML=`<button type="button" aria-label="${name(h)}만 보기">이 실험만 보기</button>`;
+    t.querySelector('button').addEventListener('click',()=>show(i+1,true));
+    const nx=h.nextElementSibling;h.after(t);if(nx&&!segs[i].includes(t))segs[i].splice(1,0,t)});
+  let k=0;try{k=parseInt(new URLSearchParams(location.search).get('only'))||0}catch(e){}
+  if(k>=1&&k<=hs.length)show(k,false);
+  else{const m=(location.hash||'').match(/^#exp(\d+)$/);if(m){const h=document.getElementById('exp'+m[1]);if(h)setTimeout(()=>h.scrollIntoView(),0)}}
+})();
+</script>
 </body>
 </html>
